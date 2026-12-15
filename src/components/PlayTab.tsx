@@ -1,5 +1,5 @@
 import { memo, useState, useRef, useEffect, useLayoutEffect, useReducer } from "react"
-import { TODAY_HERO_TEST } from "../features"
+import { TODAY_HERO_TEST, UI_OVERHAUL_TEST } from "../features"
 import type { CSSProperties, ReactNode, PointerEvent as ReactPointerEvent } from "react"
 import { FLAGS } from "../data/flags"
 import type { AppState } from "../utils/storage"
@@ -24,6 +24,8 @@ import { normName } from "../utils/pickOnEnter"
 
 // Desktop (fine-pointer) detection, as in MainTabs.tsx: the hint under the
 // Trending deck says "hover" or "tap". Evaluated once; a device doesn't change class.
+// The UI overhaul's Play (src/features.ts → UI_OVERHAUL_TEST), read once.
+const SLIM = UI_OVERHAUL_TEST()
 const HAS_MOUSE = typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(pointer: fine)").matches
 
 /* ── Favourites: the games a player starred (utils/favorites.ts), most played
@@ -150,22 +152,26 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
 
   return (
     <div id="play-top" className="carto-slide-up" style={{ display: "flex", flexDirection: "column", gap: 20, scrollMarginTop: 96 }}>
-      {/* Title + Surprise me (variable-reward shuffle across the whole catalogue) */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <div>
-          <div className="geo-display" style={{ fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", color: T.text }}>{t("Play")}</div>
-          <div style={{ color: T.muted, fontSize: 12.5, marginTop: 3 }}>
-            {tr("{count} games · one tap to dive in", { count: <span style={{ fontFamily: FONT.mono, fontWeight: 700, color: ACCENT.play }}>{GAME_COUNT}</span> })}
+      {/* Title + Surprise me (variable-reward shuffle across the whole catalogue).
+          UI overhaul (test site): no title block; Surprise me sits on the search row below. */}
+      {!SLIM && (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div>
+            <div className="geo-display" style={{ fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", color: T.text }}>{t("Play")}</div>
+            <div style={{ color: T.muted, fontSize: 12.5, marginTop: 3 }}>
+              {tr("{count} games · one tap to dive in", { count: <span style={{ fontFamily: FONT.mono, fontWeight: 700, color: ACCENT.play }}>{GAME_COUNT}</span> })}
+            </div>
           </div>
+          <button onClick={shuffle} className="geo-tap" aria-label={t("Surprise me — play a random game")}
+            style={{ display: "flex", alignItems: "center", gap: 7, padding: "11px 16px", borderRadius: 999, flexShrink: 0,
+              background: ACCENT.play, border: `1px solid ${ACCENT.play}`, color: T.onAccent,
+              boxShadow: `0 6px 16px -8px ${tint(ACCENT.play, 0.9)}` }}>
+            <ShuffleIcon size={15} color={T.onAccent} strokeWidth={1.9} />
+            <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 13 }}>{t("Surprise me")}</span>
+          </button>
         </div>
-        <button onClick={shuffle} className="geo-tap" aria-label={t("Surprise me — play a random game")}
-          style={{ display: "flex", alignItems: "center", gap: 7, padding: "11px 16px", borderRadius: 999, flexShrink: 0,
-            background: ACCENT.play, border: `1px solid ${ACCENT.play}`, color: T.onAccent,
-            boxShadow: `0 6px 16px -8px ${tint(ACCENT.play, 0.9)}` }}>
-          <ShuffleIcon size={15} color={T.onAccent} strokeWidth={1.9} />
-          <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 13 }}>{t("Surprise me")}</span>
-        </button>
-      </div>
+
+      )}
 
       {/* All (every game A–Z) to the left of the search bar, which finds any
           game by name, including everything buried in the sandbox */}
@@ -192,6 +198,16 @@ export default function PlayTab({ launch, state, today }: { launch: (e: Entry) =
                 color: T.dim, background: "transparent", fontSize: 18, lineHeight: 1 }}>×</button>
           )}
         </div>
+        {/* UI overhaul (test site): Surprise me, here instead of beside a title.
+            Under 360px its label steps aside for the search box (.pl-surprise). */}
+        {SLIM && (
+          <button onClick={shuffle} className="geo-tap pl-surprise" aria-label={t("Surprise me — play a random game")}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, height: 44, minWidth: 44, padding: "0 13px", borderRadius: 12, flexShrink: 0,
+              background: ACCENT.play, border: `1px solid ${ACCENT.play}`, color: T.onAccent }}>
+            <ShuffleIcon size={15} color={T.onAccent} strokeWidth={1.9} />
+            <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 13, whiteSpace: "nowrap" }}>{t("Surprise me")}</span>
+          </button>
+        )}
       </div>
 
       {filtering ? (

@@ -202,3 +202,20 @@ const TODAY_HERO = (() => {
   } catch { return true } // no window or no Vite (the tests)
 })()
 export function TODAY_HERO_TEST(): boolean { return TODAY_HERO }
+
+/** The UI overhaul, built in steps on the test site (Play first: no title
+ *  block, Surprise me on the search row; components/PlayTab.tsx). Test site
+ *  only: on where the build is the test site's (BASE_URL /Global/) and in dev;
+ *  ?ui=1 / ?ui=0 force it either way. On globalio.app nothing changes. Read
+ *  once, as the page opens. */
+export function uiOverhaulOn(search: string, dev?: boolean, base?: string): boolean {
+  const q = new URLSearchParams(search).get("ui")
+  if (q === "1" || q === "0") return q === "1"
+  return !!dev || base === "/Global/"
+}
+const UI_OVERHAUL = (() => {
+  try {
+    return uiOverhaulOn(window.location.search, !!import.meta.env.DEV, import.meta.env.BASE_URL)
+  } catch { return false } // no window or no Vite (the tests)
+})()
+export function UI_OVERHAUL_TEST(): boolean { return UI_OVERHAUL }

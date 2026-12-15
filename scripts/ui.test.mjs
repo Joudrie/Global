@@ -584,3 +584,14 @@ test("a game opened from a content page's Play link: one Back returns to that pa
   assert.match(s, /if \(link && FROM_CONTENT_PAGE\) leaveOnBack\.current = true/)
   assert.match(s, /if \(screen === "home"\) leaveOnBack\.current = false\n    if \(away && !backEntry\.current && !leaveOnBack\.current\) \{/)
 })
+
+// The UI overhaul's switch (src/features.ts → uiOverhaulOn): on the test site
+// and in dev, off on globalio.app; ?ui=1 / ?ui=0 force it either way.
+test('the UI overhaul is on for the test site and dev only', async () => {
+  const { uiOverhaulOn } = await import(new URL('../src/features.ts', import.meta.url).href)
+  assert.equal(uiOverhaulOn('', false, '/'), false)
+  assert.equal(uiOverhaulOn('', false, '/Global/'), true)
+  assert.equal(uiOverhaulOn('', true, '/'), true)
+  assert.equal(uiOverhaulOn('?ui=1', false, '/'), true)
+  assert.equal(uiOverhaulOn('?ui=0', false, '/Global/'), false)
+})
