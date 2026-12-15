@@ -654,9 +654,12 @@ body {
    in it is cut off. */
 @media (min-width: 360px) and (max-width: 399px) { .pl-grid:not(.pl-grid-2) [data-poster] > * { zoom: 0.72; } }
 @media (min-width: 400px) and (max-width: 479px) { .pl-grid:not(.pl-grid-2) [data-poster] > * { zoom: 0.84; } }
-/* Three to a row, the posters are small: the favourite star is drawn smaller over them. */
-.pl-grid:not(.pl-grid-2) .fav-star { scale: 0.8; transform-origin: 100% 0; }
-@media (max-width: 359px) { .pl-grid:not(.pl-grid-2) .fav-star { scale: 1; } }
+/* Three to a row (360px and up), the posters are small: the favourite star sits
+   beside the game's name, not over its art, and the name leaves it room. */
+@media (min-width: 360px) {
+  .pl-grid:not(.pl-grid-2) .fav-star { top: auto !important; right: 3px !important; bottom: 3px; scale: 0.85; transform-origin: 100% 100%; box-shadow: none !important; }
+  .pl-grid:not(.pl-grid-2) .carto-card > div:last-child { padding-right: 20px !important; }
+}
 
 /* Today's carousel art (UI overhaul; MainTabs.tsx, inside .cz-live): each slide
    shows its own small interaction, in Flag Studio's manner: the pointer clicks
@@ -776,6 +779,54 @@ body {
   /* Lineage and Flag Timeline: the first flag, then a link, then the next. */
   .pa-on .poster-live .pa-row-flag { animation: paRowFlag 4.5s cubic-bezier(0.3, 1.3, 0.4, 1) infinite backwards; animation-delay: calc(var(--i) * 0.6s); }
   .pa-on .poster-live .pa-row-link { transform-origin: 0 50%; animation: paRowLink 4.5s ease-out infinite backwards; animation-delay: calc(var(--i) * 0.6s - 0.25s); }
+  /* The Crop: zoomed right in on the emblem, it pulls back to show the whole flag, then closes in again. */
+  .pa-on .poster-live .pa-crop img { animation: paCrop 5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  .pa-on .poster-live .pa-crop-lens { animation: paLens 5s ease-in-out infinite; }
+  /* The Peel: the finger scratches from the lower left to the upper right and the flag shows through. */
+  .pa-on .poster-live .pa-peel { animation: paPeel 4.5s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
+  .pa-on .poster-live .pa-peel-hand { animation: paPeelHand 4.5s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
+  /* Tile Flipper: the covering tiles are turned over one at a time, then laid back. */
+  .pa-on .poster-live .pa-tile { animation: paTile 5s ease-in-out infinite backwards; animation-delay: calc(var(--o) * 0.3s); }
+  /* Build the Flag: the missing red band drops into its slot. */
+  .pa-on .poster-live .pa-build { animation: paBuild 4s cubic-bezier(0.3, 1.3, 0.4, 1) infinite; }
+  /* Flag Map: the map is brought closer, towards Europe and Africa, and let go. */
+  .pa-on .poster-live .pa-fmap svg { transform-origin: 52% 40%; animation: paFmap 6s ease-in-out infinite; }
+  /* Explore flags: the wall of players' flags comes up one by one; the first gets another like. */
+  .pa-on .poster-live .pa-wall { animation: paWall 4.5s cubic-bezier(0.3, 1.3, 0.4, 1) infinite backwards; animation-delay: calc(var(--i) * 0.14s); }
+  .pa-on .poster-live .pa-like { animation: paLike 4.5s ease-in-out infinite; }
+  /* Poster Maker: the title is ruled, then the flags are laid out on the sheet in rows. */
+  .pa-on .poster-live .pa-pm-title { transform-origin: 0 50%; animation: paPmTitle 4.5s ease-out infinite; }
+  .pa-on .poster-live .pa-pm-cell { animation: paPmCell 4.5s ease-out infinite backwards; animation-delay: calc(0.35s + var(--i) * 0.11s); }
+  /* Sketch the Flag: the pencil draws the disc's outline round. */
+  .pa-on .poster-live .pa-sketch { animation: paSketch 4.5s ease-in-out infinite; }
+  .pa-on .poster-live .pa-pencil { animation: paPencil 4.5s ease-in-out infinite; }
+  /* Flag Outline: the three bands are traced in light, one after another; the question flickers on. */
+  .pa-on .poster-live .pa-ol { stroke-dasharray: 1; animation: paOl 4.5s ease-in-out infinite backwards; animation-delay: calc(var(--i) * 0.4s); }
+  .pa-on .poster-live .pa-ol-q { animation: paOlQ 4.5s steps(1, end) infinite; }
+  /* Flag Bracket: the lines run in from both sides, the two winners step up, the final is marked. */
+  .pa-on .poster-live .pa-br-line { stroke-dasharray: 1; stroke-dashoffset: 0; animation: paBrLine 4.5s ease-out infinite backwards; animation-delay: calc(var(--i) * 0.5s); }
+  .pa-on .poster-live .pa-br-win { animation: paBrWin 4.5s ease-in-out infinite; }
+  .pa-on .poster-live .pa-br-out { animation: paBrOut 4.5s ease-in-out infinite; }
+  .pa-on .poster-live .pa-br-dot { transform-box: fill-box; transform-origin: center; animation: paBrDot 4.5s cubic-bezier(0.3, 1.4, 0.4, 1) infinite; }
+  /* Tier List Maker: the pointer drags Poland up from the A row into S and lets it go. */
+  .pa-on .poster-live .pa-tier { animation: paTier 4.5s cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+  /* Odd One Out: each flag is looked at in turn; the ring closes on the impostor. */
+  .pa-on .poster-live .pa-odd .pa-cell { animation: paLook 4.5s ease-in-out infinite backwards; animation-delay: calc(var(--i) * 0.4s); }
+  .pa-on .poster-live .pa-ring { animation: paRing 4.5s cubic-bezier(0.3, 1.4, 0.4, 1) infinite; }
+  /* Lookalikes: the near-twins change places, left and right, and change back. */
+  .pa-on .poster-live .pa-look .pa-cell { animation: paSwap 4.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  /* Flag Families: a wave passes through the family, one flag to the next. */
+  .pa-on .poster-live .pa-fam .pa-cell { animation: paFam 4.5s ease-in-out infinite backwards; animation-delay: calc(var(--i) * 0.22s); }
+  /* Symbol Hunt: the magnifier goes round the four flags, looking for the symbol. */
+  .pa-on .poster-live .pa-hunt { animation: paHunt 5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  /* Flag DNA: the helix turns; the unknown flag is asked about. */
+  .pa-on .poster-live .pa-dna { animation: paDna 4.5s ease-in-out infinite; }
+  .pa-on .poster-live .pa-dna-card { animation: paDnaCard 4.5s ease-in-out infinite; }
+  /* Daily Dig: the shaft is dug down from the surface, the flag riding its bottom. */
+  .pa-on .poster-live .pa-dig-shaft { animation: paDigShaft 5s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
+  .pa-on .poster-live .pa-dig-flag { animation: paDigFlag 5s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
+  /* Flag Grid: the placed flags are set into their squares, one by one. */
+  .pa-on .poster-live .pa-grid-flag { animation: paGrid 4.5s cubic-bezier(0.3, 1.3, 0.4, 1) infinite backwards; animation-delay: calc(var(--i) * 0.18s); }
 }
 @keyframes paSil { 0%, 18% { filter: grayscale(1) contrast(1.6); } 42%, 78% { filter: grayscale(0) contrast(1); } 100% { filter: grayscale(1) contrast(1.6); } }
 @keyframes paFkTop { 0% { transform: translateX(-102%); } 20%, 86% { transform: translateX(0); } 100% { transform: translateX(102%); } }
@@ -802,3 +853,38 @@ body {
 @keyframes paIdFlag { 0%, 44% { transform: scale(0); } 54%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
 @keyframes paRowFlag { 0%, 3% { transform: scale(0.3); opacity: 0; } 11%, 80% { transform: scale(1); opacity: 1; } 90%, 100% { transform: scale(1); opacity: 0; } }
 @keyframes paRowLink { 0%, 3% { transform: scaleX(0); } 9%, 80% { transform: scaleX(1); opacity: 1; } 90%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes paCrop { 0%, 14% { transform: scale(var(--z)); } 44%, 70% { transform: scale(1); } 100% { transform: scale(var(--z)); } }
+@keyframes paLens { 0%, 14%, 44%, 100% { transform: scale(1); } 28% { transform: scale(1.2) rotate(-12deg); } }
+@keyframes paPeel { 0%, 6% { clip-path: inset(0 100% 0 0); } 52%, 88% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+@keyframes paPeelHand { 0%, 6% { translate: -330% 250%; } 52%, 88% { translate: 0 0; } 100% { translate: 60% -60%; } }
+@keyframes paTile { 0%, 8% { opacity: 1; transform: scale(1); } 16%, 70% { opacity: 0; transform: scale(0.6); } 80%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes paBuild { 0%, 12% { opacity: 0; transform: translateY(-130%); } 30%, 84% { opacity: 1; transform: translateY(0); } 96%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes paFmap { 0%, 12%, 88%, 100% { transform: scale(1); } 42%, 62% { transform: scale(1.9); } }
+@keyframes paWall { 0% { transform: scale(0.4); opacity: 0; } 10%, 86% { transform: scale(1); opacity: 1; } 96%, 100% { transform: scale(1); opacity: 0; } }
+@keyframes paLike { 0%, 34%, 60%, 100% { transform: scale(1); } 42%, 52% { transform: scale(1.3); } 47% { transform: scale(1.12); } }
+@keyframes paPmTitle { 0% { transform: scaleX(0); } 8%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes paPmCell { 0% { opacity: 0; transform: translateY(-40%); } 6%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes paSketch { 0% { stroke-dasharray: 0 107; } 55%, 82% { stroke-dasharray: 107 0; } 92%, 100% { stroke-dasharray: 4 4; } }
+@keyframes paPencil { 0%, 55%, 100% { translate: 0 0; } 10% { translate: -70% -120%; } 25% { translate: -160% -40%; } 40% { translate: -70% 10%; } }
+@keyframes paOl { 0%, 4% { stroke-dashoffset: 1; } 26%, 86% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes paOlQ { 0%, 38% { opacity: 0; } 40% { opacity: 1; } 43% { opacity: 0.2; } 46%, 88% { opacity: 1; } 90%, 100% { opacity: 0; } }
+@keyframes paBrLine { 0%, 6% { stroke-dashoffset: 1; } 24%, 100% { stroke-dashoffset: 0; } }
+@keyframes paBrWin { 0%, 24%, 100% { transform: scale(1); } 34%, 86% { transform: scale(1.12); } }
+@keyframes paBrOut { 0%, 24%, 100% { opacity: 1; } 34%, 86% { opacity: 0.4; } }
+@keyframes paBrDot { 0%, 40% { transform: scale(0); } 50%, 88% { transform: scale(1); } 96%, 100% { transform: scale(0); } }
+@keyframes paTier { 0%, 10% { translate: 34% 105%; } 42%, 86% { translate: 0 0; } 100% { translate: 34% 105%; } }
+@keyframes paLook { 0%, 3%, 13%, 100% { filter: none; } 8% { filter: brightness(1.25) saturate(1.2); } }
+@keyframes paRing { 0%, 40% { transform: scale(1.5); opacity: 0; } 50%, 90% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes paSwap { 0%, 14%, 86%, 100% { transform: translateX(0); } 34%, 64% { transform: translateX(calc(var(--dx) * 2.04)); } }
+@keyframes paFam { 0%, 3%, 20%, 100% { transform: scale(1); filter: none; } 10% { transform: scale(0.88); filter: brightness(1.15); } }
+@keyframes paHunt {
+  0%, 8%, 100% { right: 4%; bottom: 6%; }
+  24%, 32% { right: 54%; bottom: 6%; }
+  48%, 56% { right: 54%; bottom: 54%; }
+  72%, 80% { right: 4%; bottom: 54%; }
+}
+@keyframes paDna { 0%, 100% { transform: scaleX(1); } 25% { transform: scaleX(-1); } 50% { transform: scaleX(1); } 75% { transform: scaleX(-1); } }
+@keyframes paDnaCard { 0%, 48%, 72%, 100% { transform: rotate(0deg) scale(1); } 56% { transform: rotate(-6deg) scale(1.1); } 64% { transform: rotate(5deg) scale(1.1); } }
+@keyframes paDigShaft { 0%, 8% { height: 4%; } 62%, 90% { height: 62%; } 100% { height: 4%; } }
+@keyframes paDigFlag { 0%, 8% { top: 6%; } 62%, 90% { top: 64%; } 100% { top: 6%; } }
+@keyframes paGrid { 0% { transform: scale(0); } 9%, 86% { transform: scale(1); opacity: 1; } 95%, 100% { transform: scale(1); opacity: 0; } }

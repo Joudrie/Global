@@ -120,7 +120,7 @@ function FourGrid({ codes, ring, badge, move }: { codes: string[]; ring?: number
         {codes.map((c, i) => (
           <div key={c} className="pa-cell" style={{ position: "relative", overflow: "hidden", ["--i" as string]: i, ["--dx" as string]: i % 2 ? "-50%" : "50%", ["--dy" as string]: i > 1 ? "-50%" : "50%" }}>
             {flag(c)}
-            {ring === i && <div style={{ position: "absolute", inset: 2, borderRadius: 4, border: `2px solid ${T.danger}` }} />}
+            {ring === i && <div className="pa-ring" style={{ position: "absolute", inset: 2, borderRadius: 4, border: `2px solid ${T.danger}` }} />}
           </div>
         ))}
       </div>
@@ -452,16 +452,16 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       return { bleed: false, node: (
         <div style={{ ...box, background: wash, display: "flex", alignItems: "stretch", padding: hero ? "12px 14px" : "7px 8px", gap: 4 }}>
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "27%" }}>
-            <MiniFlag code="kz" /><MiniFlag code="is" />
+            <MiniFlag className="pa-br-win" code="kz" /><MiniFlag className="pa-br-out" code="is" />
           </div>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ flex: 1, height: "100%" }}>
-            {["M0 22 H30 V78 H0", "M30 50 H46", "M100 22 H70 V78 H100", "M70 50 H54"].map(d => (
-              <path key={d} d={d} fill="none" stroke={tint(accent, 0.75)} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+            {["M0 22 H30 V78 H0", "M30 50 H46", "M100 22 H70 V78 H100", "M70 50 H54"].map((d, i) => (
+              <path key={d} className="pa-br-line" d={d} fill="none" stroke={tint(accent, 0.75)} strokeWidth={2} vectorEffect="non-scaling-stroke" style={{ ["--i" as string]: i % 2 }} />
             ))}
-            <circle cx="50" cy="50" r="5" fill={accent} />
+            <circle className="pa-br-dot" cx="50" cy="50" r="5" fill={accent} />
           </svg>
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "27%" }}>
-            <MiniFlag code="ca" /><MiniFlag code="br" />
+            <MiniFlag className="pa-br-out" code="ca" /><MiniFlag className="pa-br-win" code="br" />
           </div>
         </div>
       ) }
@@ -474,7 +474,7 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
               <div style={{ width: hero ? 36 : 24, display: "flex", alignItems: "center", justifyContent: "center", background: tint(t.c, 0.3), fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 800, fontSize: hero ? 18 : 13, color: T.text }}>{t.k}</div>
             </div>
           ))}
-          <div style={{ position: "absolute", left: "46%", top: "18%", width: hero ? "26%" : "32%", transform: "rotate(-7deg)" }}>
+          <div className="pa-tier" style={{ position: "absolute", left: "46%", top: "18%", width: hero ? "26%" : "32%", transform: "rotate(-7deg)" }}>
             <MiniFlag code="pl" />
             <MousePointer2 size={hero ? 20 : 14} color={T.text} fill={T.surface} strokeWidth={1.7} style={{ position: "absolute", right: -6, bottom: -7 }} />
           </div>
@@ -494,9 +494,9 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
     case "thecrop":
       // Deep zoom into the Vatican flag, magnifier in the corner.
       return { bleed: true, node: (
-        <div style={{ ...box, background: tint(accent, 0.1) }}>
+        <div className="pa-crop" style={{ ...box, background: tint(accent, 0.1), ["--z" as string]: hero ? 3.2 : 2.8 }}>
           {flag("va", { transform: `scale(${hero ? 3.2 : 2.8})`, transformOrigin: "62% 58%" })}
-          <div style={{ position: "absolute", right: hero ? 10 : 5, bottom: hero ? 8 : 4, color: accent, background: `${T.surface}F0`, borderRadius: 999, padding: hero ? 6 : 4, display: "flex", border: `1px solid ${tint(accent, 0.5)}` }}>
+          <div className="pa-crop-lens" style={{ position: "absolute", right: hero ? 10 : 5, bottom: hero ? 8 : 4, color: accent, background: `${T.surface}F0`, borderRadius: 999, padding: hero ? 6 : 4, display: "flex", border: `1px solid ${tint(accent, 0.5)}` }}>
             <Search size={hero ? 20 : 13} color={accent} strokeWidth={1.8} />
           </div>
         </div>
@@ -505,10 +505,12 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       // A solid finger scratching a zigzag path of coating off Brazil.
       return { bleed: true, node: (
         <div style={{ ...box, background: "#22282b" }}>
-          <div style={{ position: "absolute", inset: 0, clipPath: "polygon(8% 58%, 28% 42%, 50% 47%, 70% 27%, 90% 16%, 92% 40%, 72% 53%, 50% 73%, 30% 68%, 12% 82%)" }}>
-            {flag("br")}
+          <div className="pa-peel" style={{ position: "absolute", inset: 0 }}>
+            <div style={{ position: "absolute", inset: 0, clipPath: "polygon(8% 58%, 28% 42%, 50% 47%, 70% 27%, 90% 16%, 92% 40%, 72% 53%, 50% 73%, 30% 68%, 12% 82%)" }}>
+              {flag("br")}
+            </div>
           </div>
-          <Pointer size={hero ? 30 : 20} color="#22282b" fill="#F2EBDB" strokeWidth={1.4} style={{ position: "absolute", right: "5%", top: "10%", transform: "rotate(-18deg)" }} />
+          <Pointer className="pa-peel-hand" size={hero ? 30 : 20} color="#22282b" fill="#F2EBDB" strokeWidth={1.4} style={{ position: "absolute", right: "5%", top: "10%", transform: "rotate(-18deg)" }} />
         </div>
       ) }
     case "composer":
@@ -518,7 +520,7 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
           {flag("mx")}
           <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gridTemplateRows: "1fr 1fr 1fr", gap: 1 }}>
             {Array.from({ length: 9 }, (_, i) => (
-              <div key={i} style={{ background: [2, 4].includes(i) ? "transparent" : T.surfaceHi, border: `1px solid ${T.line}` }} />
+              <div key={i} className={[2, 4].includes(i) ? undefined : "pa-tile"} style={{ background: [2, 4].includes(i) ? "transparent" : T.surfaceHi, border: `1px solid ${T.line}`, ["--o" as string]: [0, 3, 0, 5, 0, 1, 4, 6, 2][i] }} />
             ))}
           </div>
         </div>
@@ -530,7 +532,9 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
           <div style={{ width: hero ? "52%" : "66%", aspectRatio: "3 / 2", display: "flex", gap: 3 }}>
             <div style={{ flex: 1, background: "#0055A4", borderRadius: 3, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.55)}` }} />
             <div style={{ flex: 1, background: "#FFFFFF", borderRadius: 3, border: `1px solid ${T.line}` }} />
-            <div style={{ flex: 1, borderRadius: 3, border: `2px dashed ${tint(T.text, 0.45)}` }} />
+            <div style={{ position: "relative", flex: 1, borderRadius: 3, border: `2px dashed ${tint(T.text, 0.45)}` }}>
+              <span className="pa-build" style={{ position: "absolute", inset: -2, borderRadius: 3, background: "#EF4135", opacity: 0 }} />
+            </div>
           </div>
         </div>
       ) }
@@ -571,7 +575,7 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       // water, thin border). Outlines and flags: scripts/flagmap/geo.mjs.
       const [, , w, h] = FLAG_MAP_VIEWBOX.split(" ").map(Number)
       return { bleed: true, node: (
-        <div style={{ ...box, background: "#F2EAD8", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div className="pa-fmap" style={{ ...box, background: "#F2EAD8", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <svg viewBox={`-30 -30 ${w + 60} ${h + 60}`} style={{ width: "auto", height: hero ? "80%" : "88%", maxWidth: "92%", display: "block" }} aria-hidden>
             <defs>{FLAG_MAP_PARTS.map((p, i) => <clipPath key={i} id={`flagmap-${i}`}><path d={p.d} /></clipPath>)}</defs>
             {FLAG_MAP_PARTS.map((p, i) => <FlagMapPart key={i} part={p} i={i} />)}
@@ -637,11 +641,11 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
         <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", gap: hero ? 8 : 4, width: hero ? "56%" : "68%" }}>
             {flags.map((f, i) => (
-              <div key={i} style={{ aspectRatio: "3 / 2", borderRadius: 4, overflow: "hidden", border: `1px solid ${T.line}`, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.55)}`, background: T.surface }}>
+              <div key={i} className="pa-wall" style={{ aspectRatio: "3 / 2", borderRadius: 4, overflow: "hidden", border: `1px solid ${T.line}`, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.55)}`, background: T.surface, ["--i" as string]: i }}>
                 <svg viewBox="0 0 30 20" preserveAspectRatio="none" style={{ width: "100%", height: "100%", display: "block" }}>{f}</svg>
               </div>
             ))}
-            <span style={{ position: "absolute", left: hero ? -8 : -4, top: hero ? -8 : -4, display: "inline-flex", alignItems: "center", gap: 2,
+            <span className="pa-like" style={{ position: "absolute", left: hero ? -8 : -4, top: hero ? -8 : -4, display: "inline-flex", alignItems: "center", gap: 2,
               padding: hero ? "2px 8px" : "0 4px", borderRadius: 999, background: T.surface, border: `1px solid ${tint(accent, 0.5)}`,
               color: accent, fontSize: hero ? 12 : 8, fontWeight: 700, lineHeight: hero ? "16px" : "12px" }}>
               <Heart size={hero ? 12 : 8} fill={accent} color={accent} strokeWidth={1.8} /> 24
@@ -659,9 +663,9 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
         <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ height: "84%", aspectRatio: "3 / 4", padding: hero ? "8px 8px" : "4px 5px", borderRadius: 3, background: "#F4EEE1",
             border: `1px solid ${T.line}`, boxShadow: `0 3px 10px -4px ${tint(T.text, 0.6)}`, display: "flex", flexDirection: "column", alignItems: "center", gap: hero ? 6 : 3 }}>
-            <span style={{ height: hero ? 4 : 2.5, width: "60%", borderRadius: 2, background: tint(T.text, 0.7) }} />
+            <span className="pa-pm-title" style={{ height: hero ? 4 : 2.5, width: "60%", borderRadius: 2, background: tint(T.text, 0.7) }} />
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: hero ? 5 : 3, width: "100%", marginTop: "auto", marginBottom: "auto" }}>
-              {codes.map(c => <div key={c} style={{ aspectRatio: "3 / 2", overflow: "hidden", boxShadow: `0 0 0 0.5px ${tint(T.text, 0.25)}` }}>{flag(c)}</div>)}
+              {codes.map((c, i) => <div key={c} className="pa-pm-cell" style={{ aspectRatio: "3 / 2", overflow: "hidden", boxShadow: `0 0 0 0.5px ${tint(T.text, 0.25)}`, ["--i" as string]: i }}>{flag(c)}</div>)}
             </div>
           </div>
         </div>
@@ -699,9 +703,9 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
         <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ position: "relative", width: hero ? "52%" : "64%", aspectRatio: "3 / 2", borderRadius: 4, background: "#FFFFFF", border: `1px solid ${T.line}`, boxShadow: `0 3px 10px -4px ${tint(T.text, 0.6)}` }}>
             <svg viewBox="0 0 100 67" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
-              <circle cx="50" cy="33" r="17" fill="none" stroke="#C8102E" strokeWidth="4" strokeDasharray="4 4" strokeLinecap="round" />
+              <circle className="pa-sketch" cx="50" cy="33" r="17" fill="none" stroke="#C8102E" strokeWidth="4" strokeDasharray="4 4" strokeLinecap="round" />
             </svg>
-            <Pencil size={hero ? 26 : 18} color={T.text} fill={T.surface} strokeWidth={1.5} style={{ position: "absolute", right: -6, bottom: -7, transform: "rotate(8deg)" }} />
+            <Pencil className="pa-pencil" size={hero ? 26 : 18} color={T.text} fill={T.surface} strokeWidth={1.5} style={{ position: "absolute", right: -6, bottom: -7, transform: "rotate(8deg)" }} />
           </div>
         </div>
       ) }
@@ -710,10 +714,10 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       return { bleed: true, node: (
         <div style={{ ...box, background: "#0b0b10" }}>
           <svg viewBox="0 0 300 200" preserveAspectRatio="none" style={{ width: "100%", height: "100%", display: "block" }}>
-            {[6, 104, 202].map(x => (
-              <rect key={x} x={x} y={6} width={92} height={188} fill="none" stroke={tint(accent, 0.85)} strokeWidth={3} rx={3} />
+            {[6, 104, 202].map((x, i) => (
+              <rect key={x} className="pa-ol" pathLength={1} x={x} y={6} width={92} height={188} fill="none" stroke={tint(accent, 0.85)} strokeWidth={3} rx={3} style={{ ["--i" as string]: i }} />
             ))}
-            <text x="150" y="118" textAnchor="middle" fontSize="64" fontWeight="800" fill={tint(accent, 0.9)} fontFamily="'Playfair Display', Georgia, serif">?</text>
+            <text className="pa-ol-q" x="150" y="118" textAnchor="middle" fontSize="64" fontWeight="800" fill={tint(accent, 0.9)} fontFamily="'Playfair Display', Georgia, serif">?</text>
           </svg>
         </div>
       ) }
@@ -733,30 +737,30 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       ) }
     case "oddoneout":
       // Three Nordic crosses and one impostor, ringed.
-      return { bleed: true, node: <FourGrid codes={["dk", "no", "se", "ch"]} ring={3} /> }
+      return { bleed: true, node: <FourGrid codes={["dk", "no", "se", "ch"]} ring={3} move="pa-odd" /> }
     case "lookalikes":
       // Four genuinely confusable tricolores.
-      return { bleed: true, node: <FourGrid codes={["ro", "td", "ad", "md"]} /> }
+      return { bleed: true, node: <FourGrid codes={["ro", "td", "ad", "md"]} move="pa-look" /> }
     case "flagdna":
       // The helix and a white flag bearing a big red question mark.
       return { bleed: false, node: (
         <div style={{ ...box, background: wash, display: "flex", alignItems: "center", justifyContent: "center", gap: hero ? 16 : 9 }}>
-          <LineIcon name="flagdna" size={hero ? 42 : 27} color={accent} strokeWidth={1.5} />
-          <div style={{ width: hero ? "30%" : "38%", aspectRatio: "3 / 2", borderRadius: 4, background: "#FFFFFF", border: `1px solid ${T.line}`, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.55)}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 800, fontSize: hero ? 26 : 18, color: "#C8102E" }}>?</div>
+          <span className="pa-dna" style={{ display: "flex" }}><LineIcon name="flagdna" size={hero ? 42 : 27} color={accent} strokeWidth={1.5} /></span>
+          <div className="pa-dna-card" style={{ width: hero ? "30%" : "38%", aspectRatio: "3 / 2", borderRadius: 4, background: "#FFFFFF", border: `1px solid ${T.line}`, boxShadow: `0 2px 6px -3px ${tint(T.text, 0.55)}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 800, fontSize: hero ? 26 : 18, color: "#C8102E" }}>?</div>
         </div>
       ) }
     case "symbolhunt":
       // Four star-bearing flags under the magnifier.
       return { bleed: true, node: (
         <FourGrid codes={["tr", "vn", "ma", "so"]} badge={
-          <div style={{ position: "absolute", right: hero ? 10 : 5, bottom: hero ? 8 : 4, color: accent, background: `${T.surface}F0`, borderRadius: 999, padding: hero ? 6 : 4, display: "flex", border: `1px solid ${tint(accent, 0.5)}` }}>
+          <div className="pa-hunt" style={{ position: "absolute", right: hero ? 10 : 5, bottom: hero ? 8 : 4, color: accent, background: `${T.surface}F0`, borderRadius: 999, padding: hero ? 6 : 4, display: "flex", border: `1px solid ${tint(accent, 0.5)}` }}>
             <LineIcon name="symbolhunt" size={hero ? 20 : 13} color={accent} />
           </div>
         } />
       ) }
     case "flagfamilies":
       // The Nordic cross family, together.
-      return { bleed: true, node: <FourGrid codes={["dk", "se", "no", "is"]} /> }
+      return { bleed: true, node: <FourGrid codes={["dk", "se", "no", "is"]} move="pa-fam" /> }
 
     // ── Cartographer ──
     case "geo":
@@ -1067,8 +1071,8 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
       return { bleed: false, node: (
         <div aria-hidden style={{ ...box, display: "flex", flexDirection: "column", overflow: "hidden" }}>
           {bands.map(([c, h], i) => <div key={i} style={{ height: `${h}%`, background: c }} />)}
-          <div style={{ position: "absolute", left: "50%", top: "13%", width: "12%", height: "62%", translate: "-50% 0", background: "#140a06", borderRadius: "0 0 40% 40%" }} />
-          <div style={{ position: "absolute", left: "50%", top: "64%", width: hero ? 30 : 18, aspectRatio: "3 / 2", translate: "-50% 0", overflow: "hidden", borderRadius: 2, boxShadow: "0 0 0 1.5px #2b1d14" }}>{flag("br")}</div>
+          <div className="pa-dig-shaft" style={{ position: "absolute", left: "50%", top: "13%", width: "12%", height: "62%", translate: "-50% 0", background: "#140a06", borderRadius: "0 0 40% 40%" }} />
+          <div className="pa-dig-flag" style={{ position: "absolute", left: "50%", top: "64%", width: hero ? 30 : 18, aspectRatio: "3 / 2", translate: "-50% 0", overflow: "hidden", borderRadius: 2, boxShadow: "0 0 0 1.5px #2b1d14" }}>{flag("br")}</div>
         </div>
       ) }
     }
@@ -1092,9 +1096,9 @@ function buildArt(id: string, accent: string, hero: boolean, sq = false): { node
             {[0, 1, 2].map(r => [
               <span key={`r${r}`} style={{ display: "grid" }}>{mark(bar, "62%")}</span>,
               ...filled.slice(r * 3, r * 3 + 3).map((c, i) => (
-                <span key={`${r}-${i}`} style={{ borderRadius: 3, overflow: "hidden", boxSizing: "border-box",
-                  background: c ? T.surfaceHi : "transparent", border: c ? `1px solid ${T.line}` : `1px dashed ${tint(accent, 0.6)}` }}>
-                  {c && flag(c)}
+                <span key={`${r}-${i}`} className={c ? "pa-grid-cell" : undefined} style={{ borderRadius: 3, overflow: "hidden", boxSizing: "border-box",
+                  background: c ? T.surfaceHi : "transparent", border: c ? `1px solid ${T.line}` : `1px dashed ${tint(accent, 0.6)}`, ["--i" as string]: r * 3 + i }}>
+                  {c && <span className="pa-grid-flag" style={{ display: "block", width: "100%", height: "100%" }}>{flag(c)}</span>}
                 </span>
               )),
             ])}
