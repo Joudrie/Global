@@ -39,7 +39,7 @@ page.on("console", m => { if (m.type() === "warning") console.log(m.text()) })
 await page.goto(`http://localhost:${port}/trailer/dive.html?w=${W}&h=${H}&still`)
 await page.waitForFunction("window.ready === true", null, { timeout: 180000 })
 const duration = await page.evaluate("window.DURATION")
-const frame = (t, type) => page.evaluate(([t, type]) => { window.draw(t); return document.getElementById("c").toDataURL(type, 0.95).split(",")[1] }, [t, type])
+const frame = (t, type) => page.evaluate(async ([t, type]) => { await window.prepare?.(t); window.draw(t); return document.getElementById("c").toDataURL(type, 0.95).split(",")[1] }, [t, type])
 
 const stills = arg("stills", null)
 if (stills) {

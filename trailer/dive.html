@@ -40,14 +40,24 @@ const T = {
   stream: [25.9, 29.6],    // the Codex scrolls through its sections
   open: [30.1, 30.8],      // a row opens
   family: 31.4,            // its flag turns into its relatives, one every STEP
-  end: 35.8,
+  // The games: clips of the real app (trailer/capture.mjs), each from `at` to the next one's.
+  games: [
+    { clip: "realorbot", at: 35.9, from: 8, cut: "stripes" },
+    { clip: "thepeel", at: 39.0, from: 6, cut: "disc" },
+    { clip: "dailydig", at: 42.4, from: 6, cut: "bands" },
+    { clip: "gacha", at: 47.3, from: 22, cut: "disc" },
+  ],
+  burst: 51.2,             // four more, quartered by a cross
+  end: 54.2,
 }
 const STEP = 0.8
 const CAPTIONS = [
   [7.4, 10.2, "Every country."],
   [13.3, 15.6, "Then deeper."],
   [19.2, 22.4, "And deeper."],
-  [32.4, 35.4, "Know every one.", 0.79], // in the open row's panel, under its fact
+  [32.4, 35.3, "Know every one.", 0.79], // in the open row's panel, under its fact
+  [36.4, 38.6, "Play them.", 0.885],
+  [52.3, 54.2, "58 games.", 0.468],
 ]
 
 // ───────── helpers ─────────
@@ -456,6 +466,95 @@ function drawCodex(t) {
   }
 }
 
+
+// ───────── the games: frames filmed from the real app (trailer/capture.mjs → .cache/clips/<clip>/0000.jpg…) ─────────
+const BURST = ["flagle", "tierlist", "borderchain", "flagfusion"] // one still each (frame 5)
+const frames = new Map() // "clip/n" → image
+const LAST = { realorbot: 125, thepeel: 131, dailydig: 167, gacha: 143 }
+const frameKey = (clip, n) => `${clip}/${String(Math.max(0, Math.min(LAST[clip] ?? 8, Math.round(n)))).padStart(4, "0")}`
+/** The clip frames a moment shows: the game playing, and during a cut the one before it too. */
+function clipsAt(t) {
+  const out = []
+  T.games.forEach((g, i) => {
+    const next = T.games[i + 1]?.at ?? T.burst
+    if (t >= g.at - CUT && t < next + CUT) out.push(frameKey(g.clip, g.from + (Math.max(g.at, Math.min(next, t)) - g.at) * 30))
+  })
+  if (t >= T.burst - CUT) for (const c of BURST) out.push(frameKey(c, 5))
+  return out
+}
+/** Loads what a frame needs (the recorder awaits this before draw). */
+window.prepare = async time => {
+  const need = clipsAt(time * SPEED)
+  await Promise.all(need.filter(k => !frames.has(k)).map(async k => { const im = await load(`./.cache/clips/${k}.jpg`); if (im) await im.decode().catch(() => {}); frames.set(k, im) }))
+  for (const k of frames.keys()) if (!need.includes(k) && frames.size > 24) frames.delete(k)
+}
+const CUT = 0.34 // half a cut: the cover closes for this long, then opens
+// The app's phone screen in the frame: all of a tall frame; in a wide one, a phone in the middle.
+const PHONE = tall ? [0, 0, W, H] : [(W - H * 0.9 * 9 / 16) / 2, H * 0.05, H * 0.9 * 9 / 16, H * 0.9]
+function screen(key) {
+  const im = frames.get(key); if (!im) return
+  if (!tall) { ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H); ctx.save(); ctx.beginPath(); ctx.roundRect(...PHONE, 28 * U); ctx.clip() }
+  ctx.drawImage(im, ...PHONE)
+  if (!tall) ctx.restore()
+}
+// The cuts are flags' own shapes. e: -1 → 0 the cover closes over the old scene, 0 → 1 it opens on the new one.
+const CUTS = {
+  /** A vertical tricolour: three bands drop in one after another, then drop away. */
+  stripes(e) {
+    const cols = ["#C2735A", CREAM, "#1F3A3C"]
+    cols.forEach((c, i) => {
+      const k = clamp((e + 1) * 1.5 - i * 0.25), o = clamp(e * 1.5 - i * 0.25) // closing, opening (each band a beat behind the last)
+      ctx.fillStyle = c
+      ctx.fillRect((W * i) / 3 - 1, H * easeIn(o), W / 3 + 2, H * inOut(k) - H * easeIn(o))
+    })
+  },
+  /** A horizontal tricolour: the same, sideways. */
+  bands(e) {
+    const cols = ["#5C8CA8", CREAM, "#946620"]
+    cols.forEach((c, i) => {
+      const k = clamp((e + 1) * 1.5 - i * 0.25), o = clamp(e * 1.5 - i * 0.25)
+      ctx.fillStyle = c
+      ctx.fillRect(W * easeIn(o), (H * i) / 3 - 1, W * inOut(k) - W * easeIn(o), H / 3 + 2)
+    })
+  },
+  /** Japan's: a red disc swells from the middle to fill the frame, then shrinks away. */
+  disc(e) {
+    const r = Math.hypot(W, H) / 2 * 1.04 * (e < 0 ? easeIn(1 + e) : 1 - easeOut(e))
+    if (e < 0) { ctx.fillStyle = "rgba(255,255,255," + 0.9 * easeIn(1 + e) + ")"; ctx.fillRect(0, 0, W, H) } // the white field arrives with it
+    else { ctx.fillStyle = "rgba(255,255,255," + 0.9 * (1 - easeOut(e)) + ")"; ctx.fillRect(0, 0, W, H) }
+    ctx.fillStyle = "#BC002D"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2); ctx.fill()
+  },
+}
+function drawGames(t) {
+  // The scene: the game whose turn it is (the cut covers the swap at its `at`).
+  let i = T.games.findLastIndex(g => t >= g.at)
+  if (t >= T.burst) drawBurst(t)
+  else if (i >= 0) { const g = T.games[i]; screen(frameKey(g.clip, g.from + (t - g.at) * 30)) }
+  for (const g of T.games) if (Math.abs(t - g.at) < CUT) CUTS[g.cut]((t - g.at) / CUT)
+  // Into the burst: a cross wipes in from the middle (it stays as the burst's own cross).
+  if (t < T.burst && t > T.burst - CUT) { ctx.fillStyle = CREAM; const e = easeIn((t - (T.burst - CUT)) / CUT); ctx.fillRect(0, H / 2 - (H / 2) * e, W, H * e) }
+}
+/** Four more games, quartered by a cross like a flag's: each quarter is a whole phone screen at half size. */
+function drawBurst(t) {
+  ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H)
+  const [px, py, pw, ph] = PHONE, bar = 14 * U
+  BURST.forEach((c, i) => {
+    const e = easeOut(span(t, [T.burst + 0.05 + i * 0.22, T.burst + 0.4 + i * 0.22]))
+    if (e <= 0) return
+    const im = frames.get(frameKey(c, 5)); if (!im) return
+    const w = pw / 2 - bar * 1.5, h = ph / 2 - bar * 1.5
+    const x = px + bar + (i % 2) * (pw / 2 - bar / 2), y = py + bar + Math.floor(i / 2) * (ph / 2 - bar / 2)
+    ctx.save()
+    ctx.globalAlpha = e
+    ctx.translate(x + w / 2, y + h / 2); ctx.scale(0.94 + 0.06 * e, 0.94 + 0.06 * e); ctx.translate(-w / 2, -h / 2)
+    ctx.beginPath(); ctx.roundRect(0, 0, w, h, 18 * U); ctx.clip()
+    ctx.drawImage(im, 0, 0, w, h)
+    ctx.restore()
+    ctx.globalAlpha = e; ctx.strokeStyle = LINE; ctx.lineWidth = 2 * U
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 18 * U); ctx.stroke(); ctx.globalAlpha = 1
+  })
+}
+
 // ───────── captions ─────────
 function caption(t) {
   for (const [a, b, text, at] of CAPTIONS) {
@@ -485,7 +584,8 @@ window.draw = time => {
   ctx.globalAlpha = 1
   if (t < T.clear[0]) drawLogoScene(t)
   else if (t < T.land[0]) drawMap(t)
-  if (t >= T.lift[0]) drawCodex(t)
+  if (t >= T.lift[0] && t < T.games[0].at) drawCodex(t)
+  if (t >= T.games[0].at - CUT) drawGames(t)
   if (t > T.push[0] && t < T.part[1]) drawVeil(t)
   const white = t < T.clear[0] ? easeIn(span(t, T.white)) : 1 - inOut(span(t, T.clear))
   if (white > 0) { ctx.globalAlpha = white; ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }
