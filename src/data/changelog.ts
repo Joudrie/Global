@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-15",
+    title: "Poster Maker: edit right on the poster",
+    items: [
+      "Tap any flag on the poster preview to remove it, or to move it: tap Move, then the flag it should go before. Undo brings back the last change.",
+    ],
+  },
+  {
+    date: "2026-12-15",
     title: "A new look: a simpler top bar, a faster Play page, and everything moves",
     items: [
       "The top bar is simpler: tap the Globalio logo to go to Today, tap your streak for the Daily Expedition. Language and Settings are now on your profile.",
