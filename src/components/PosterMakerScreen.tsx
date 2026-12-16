@@ -128,6 +128,14 @@ const CSS = `
 .pm-paper small { display: block; font-size: 11.5px; color: ${T.muted}; font-variant-numeric: tabular-nums; }
 .pm-paper[aria-checked="true"] { border-color: ${ink(ACC)}; box-shadow: inset 0 0 0 1px ${ink(ACC)}; }
 .pm-preview { margin: 0 auto; border-radius: 4px; overflow: hidden; border: 1px solid ${T.line}; position: relative; }
+.pm-hit { position: absolute; padding: 0; border: none; background: transparent; cursor: pointer; outline-style: none; outline-color: ${ink(ACC)}; }
+.pm-hit[aria-pressed="true"] { outline-style: solid; background: ${tint(ACC, 0.18)}; z-index: 1; }
+.pm-preview[data-moving] .pm-hit { cursor: copy; }
+.pm-edit { align-items: center; margin-bottom: 8px; padding: 4px 4px 4px 8px; border-radius: 12px; background: ${T.surface}; border: 1px solid ${ink(ACC)}; }
+.pm-edit img { width: 36px; height: 24px; object-fit: contain; flex-shrink: 0; border-radius: 2px; }
+.pm-edit-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pm-edit-btn { min-height: 40px; padding: 0 12px; flex-shrink: 0; border-radius: 999px; border: 1px solid ${T.line}; background: ${T.bg}; color: ${T.text}; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.pm-edit-del { border-color: ${tint(T.danger, 0.5)}; color: ${ink(T.danger)}; }
 .pm-meta { margin: 8px 0 0; text-align: center; font-size: 12px; color: ${T.muted}; font-variant-numeric: tabular-nums; }
 .pm-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid ${T.line}; border-radius: 12px; background: ${T.surface}; }
 .pm-item { position: relative; border-bottom: 1px solid ${tint(T.line, 0.7)}; background: ${T.surface}; }
@@ -424,6 +432,40 @@ function Editor({ heading, keys, setKeys, labels, setLabels, byKey, opts, set, s
     if (opts.sort !== "picked") set("sort", "picked")
   }
 
+  // Editing on the poster itself: tap a flag in the preview to pick it, then
+  // remove it or move it (tap the flag it should go before). Undo brings the
+  // last removal or move back.
+  const [picked, setPicked] = useState<string | null>(null)
+  const [moving, setMoving] = useState(false)
+  const [undo, setUndo] = useState<{ keys: string[]; sort: SortId; note: string } | null>(null)
+  const pickedItem = picked ? shown.find(i => i.key === picked) ?? null : null
+  const tapFlag = (key: string) => {
+    setUndo(null)
+    if (moving && pickedItem && key !== pickedItem.key) {
+      const order = shown.map(i => i.key).filter(k => k !== pickedItem.key)
+      order.splice(order.indexOf(key), 0, pickedItem.key)
+      setUndo({ keys, sort: opts.sort, note: pickedItem.label })
+      setKeys(order)
+      if (opts.sort !== "picked") set("sort", "picked")
+      setMoving(false); setPicked(null)
+      return
+    }
+    setMoving(false)
+    setPicked(p => (p === key ? null : key))
+  }
+  const removePicked = () => {
+    if (!pickedItem) return
+    setUndo({ keys, sort: opts.sort, note: t("Removed {name}.", { name: pickedItem.label }) })
+    setKeys(k => k.filter(x => x !== pickedItem.key))
+    setPicked(null); setMoving(false)
+  }
+  const undoLast = () => {
+    if (!undo) return
+    setKeys(undo.keys)
+    if (opts.sort !== undo.sort) set("sort", undo.sort)
+    setUndo(null)
+  }
+
   const [rendering, setRendering] = useState(false)
   const [shareNote, setShareNote] = useState("")
   const [sharing, setSharing] = useState(false)
@@ -458,7 +500,8 @@ function Editor({ heading, keys, setKeys, labels, setLabels, byKey, opts, set, s
       <ScreenHeader title={t("Poster Maker")} subtitle={opts.title || undefined} onBack={onBack} />
       <div className="pm-col">
         <h2 ref={heading} tabIndex={-1} className="pm-h2" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{t("Your poster")}</h2>
-        <Preview layout={layout} items={drawn} sources={sources} shape={opts.shape} fit={opts.fit} />
+        <Preview layout={layout} items={drawn} sources={sources} shape={opts.shape} fit={opts.fit} picked={pickedItem?.key ?? null} moving={moving} onTap={tapFlag} />
+        <p className="pm-note" style={{ marginTop: 8, textAlign: "center" }}>{t("Tap a flag on the poster to remove or move it.")}</p>
         <p className="pm-meta">{t(["{count} flag", "{count} flags"], { n, count: num(n) })} · {paperName(opts.paper)} · {t("{w} × {h} px", { w: num(size.w), h: num(size.h) })}</p>
         {small && (
           <p className="pm-note" style={{ marginTop: 8 }}>
@@ -576,6 +619,25 @@ function Editor({ heading, keys, setKeys, labels, setLabels, byKey, opts, set, s
         {shareNote && <p className="pm-note" role="status" style={{ marginTop: 16 }}>{shareNote}</p>}
       </div>
       <div className="pm-bar">
+        {(pickedItem || undo) && (
+          <div className="pm-bar-in pm-edit" role="status">
+            {pickedItem ? (
+              <>
+                <img src={thumbOf(pickedItem.flag)} alt="" />
+                <span className="pm-edit-name">{moving ? t("Tap the flag it should go before.") : pickedItem.label}</span>
+                {!moving && <button type="button" className="pm-edit-btn" onClick={() => setMoving(true)}>{t("Move")}</button>}
+                {!moving && <button type="button" className="pm-edit-btn pm-edit-del" onClick={removePicked}>{t("Remove")}</button>}
+                <button type="button" className="pm-icon" aria-label={moving ? t("Cancel") : t("Close")} onClick={() => { if (moving) setMoving(false); else setPicked(null) }}><X size={18} aria-hidden /></button>
+              </>
+            ) : undo && (
+              <>
+                <span className="pm-edit-name">{undo.note}</span>
+                <button type="button" className="pm-edit-btn" onClick={undoLast}>{t("Undo")}</button>
+                <button type="button" className="pm-icon" aria-label={t("Close")} onClick={() => setUndo(null)}><X size={18} aria-hidden /></button>
+              </>
+            )}
+          </div>
+        )}
         <div className="pm-bar-in">
           <PrimaryButton accent={ACC} onClick={() => setRendering(true)} disabled={!drawn.length} style={{ flex: 1 }}>
             <Download size={18} strokeWidth={2} aria-hidden /> {t("Download")}
@@ -842,7 +904,8 @@ function NameInput({ value, placeholder, label, onDone }: { value: string; place
 
 // ── The live preview: the layout's boxes, scaled to the screen ─────────────
 
-function Preview({ layout: L, items, sources, shape, fit }: { layout: PosterLayout; items: Item[]; sources: Map<string, FlagSource | null>; shape: Shape; fit: Fit }) {
+function Preview({ layout: L, items, sources, shape, fit, picked, moving, onTap }: { layout: PosterLayout; items: Item[]; sources: Map<string, FlagSource | null>; shape: Shape; fit: Fit
+  picked?: string | null; moving?: boolean; onTap?: (key: string) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(320)
   useEffect(() => {
@@ -865,7 +928,7 @@ function Preview({ layout: L, items, sources, shape, fit }: { layout: PosterLayo
   const edge = Math.max(1, Math.min(L.w, L.h) * 0.0012)
   return (
     <div ref={box} style={{ width: "100%" }}>
-      <div className="pm-preview" role="img" aria-label={t("Preview of your poster")} style={{ width: maxW, height: L.h * scale }}>
+      <div className="pm-preview" role={onTap ? "group" : "img"} aria-label={t("Preview of your poster")} data-moving={moving || undefined} style={{ width: maxW, height: L.h * scale }}>
         {L.texture !== "none" && <Paper layout={L} width={maxW} />}
         <div style={{ position: "absolute", left: 0, top: 0, width: L.w, height: L.h, transform: `scale(${scale})`, transformOrigin: "0 0", background: L.texture !== "none" ? "transparent" : L.background.bg, overflow: "hidden" }}>
           {L.rules.map((r, i) => <div key={`r${i}`} style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h, background: r.color }} />)}
@@ -886,6 +949,10 @@ function Preview({ layout: L, items, sources, shape, fit }: { layout: PosterLayo
                   ? <img src={src} alt="" decoding="async" style={{ position: "absolute", display: "block", boxShadow: `inset 0 0 0 ${edge}px ${L.background.edge}`, outline: `${edge}px solid ${L.background.edge}`, outlineOffset: -edge, ...style }} />
                   : <div style={{ position: "absolute", left: c.fx, top: c.fy, width: c.fw, height: c.fh, background: L.background.tile, borderRadius: round ? "50%" : 0 }} />}
                 {text(c.label, `l${i}-`)}
+                {/* The whole tile is the target (a flag can be a few pixels wide on a full poster). */}
+                {onTap && items[i] && <button type="button" className="pm-hit" aria-label={items[i].label} aria-pressed={picked === items[i].key}
+                  onClick={() => onTap(items[i].key)}
+                  style={{ left: c.x, top: c.y, width: c.w, height: c.h, outlineWidth: Math.max(2, 3 / scale), outlineOffset: Math.max(1, 2 / scale) }} />}
               </div>
             )
           })}
