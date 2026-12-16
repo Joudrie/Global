@@ -7,6 +7,15 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 
 - When Sean shares a game idea or mockup with enough detail to build, build it straight away and put it on the test site; don't stop to ask for a go-ahead. Ask only about something that truly blocks the build.
 
+## Working with Sean
+
+- Plain, short messages. American spelling. No emoji as icons.
+- Every pixel on Today's first screen counts: no filler, no headers or spacing that don't earn their place.
+- Animations: subtle and professional, tied to what the player did; none under `prefers-reduced-motion`.
+- Be careful with tokens: say roughly what a big build will cost before starting, do small fixes
+  directly (no builder agents), keep screenshots few, and suggest a fresh chat for big new work.
+- Unfinished ideas and open questions: `docs/unfinished-business.md`. Read it at the start of a new chat.
+
 ## Merging
 
 - Sean never merges by hand. When a PR is ready (build passes, checks green), merge it yourself
