@@ -51,3 +51,7 @@ scripts/flagmap/.cache/
 !/public/flagmap/geo/countries.json
 /public/flagmap/f/*
 scripts/pins/.cache/
+
+# trailer work files (downloaded map data, frames, videos)
+trailer/.cache
+trailer/out

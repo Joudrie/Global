@@ -1,0 +1,319 @@
+<!doctype html>
+<!-- Trailer, shots 1-4: the logo above drifting clouds, a push through them to
+     white, and a fall towards the flag map: the world, a country's states, one
+     state's towns. Drawn frame by frame: window.draw(seconds) paints one frame
+     (trailer/render.mjs records them). ?w=1080&h=1920 sets the frame; ?t=12 shows
+     one moment; with neither it plays. Data: trailer/prep.mjs. -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=block">
+<style>html,body{margin:0;background:#111}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+const q = new URLSearchParams(location.search)
+const W = +(q.get("w") ?? 1080), H = +(q.get("h") ?? 1920)
+const U = Math.min(W, H) / 1080 // one design pixel
+const canvas = document.getElementById("c")
+canvas.width = W; canvas.height = H
+const ctx = canvas.getContext("2d")
+
+// The app's own scene colours (src/flagmap/engine.ts) and the logo's.
+const WATER = "#f2ead8", LAND = "#c8a878", INK = "#4a3212", TEXT = "#3b2710", WHITE = "#ffffff"
+let CREAM = "#fbf3e3" // replaced by the logo's own background once it has loaded
+
+// ───────── timeline (seconds) ─────────
+const T = {
+  push: [3.4, 5.1],        // into the clouds
+  white: [4.55, 5.05],     // the screen whitens…
+  clear: [5.5, 6.7],       // …and clears
+  part: [5.5, 8.4],        // the clouds part
+  dive1: [9.6, 13.2],      // to the country
+  states: [11.7, 13.5],    // its states fill in
+  dive2: [14.6, 18.2],     // to the state
+  towns: [16.9, 19.6],     // its towns fill in
+  dive3: [19.9, 23.2],     // down to the streets
+  end: 24.6,
+}
+const CAPTIONS = [
+  [7.4, 10.2, "Every country."],
+  [13.3, 15.6, "Then deeper."],
+  [19.2, 22.4, "And deeper."],
+]
+
+// ───────── helpers ─────────
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const span = (t, [a, b]) => clamp((t - a) / (b - a))
+const lerp = (a, b, e) => a + (b - a) * e
+const inOut = e => e < 0.5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2
+const easeIn = e => e * e * e
+const easeOut = e => 1 - Math.pow(1 - e, 3)
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296) }
+
+// ───────── data ─────────
+const data = await (await fetch("./.cache/data.json")).json()
+const country = data.world.find(a => a.id === data.cc)
+const division = data.first.find(a => a.id === data.div)
+const mid = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]
+
+const images = new Map()
+function load(src) {
+  return new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src })
+}
+/** A flag ready to draw: SVGs are rasterised once (drawing an SVG re-renders it every time). */
+async function flag(f, own, px) {
+  // The first level's flags, and every "cf/…" flag, are the app's own; a deeper level's "flagmap/f/…" were downloaded by prep.mjs.
+  const im = await load(own || !f.startsWith("flagmap/f/") ? "../public/" + f : "./.cache/f/" + f.split("/").pop())
+  if (!im) return null
+  if (!f.endsWith(".svg")) return im
+  const a = im.naturalWidth / im.naturalHeight || 1.5
+  const c = new OffscreenCanvas(px, Math.max(1, Math.round(px / a)))
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height)
+  return c
+}
+async function loadLevel(areas, own, px) {
+  await Promise.all(areas.filter(a => a.f).map(async a => { if (!images.has(a.f)) images.set(a.f, await flag(a.f, own, a.id === data.cc ? 1400 : px)) }))
+  for (const a of areas) {
+    // One path per landmass (its flag is glued to it), and one for the outline.
+    const n = Math.max(1, ...a.groups.map(g => g + 1))
+    a.paths = Array.from({ length: n }, () => new Path2D())
+    a.outline = new Path2D()
+    a.polys.forEach((poly, i) => {
+      for (const r of poly) {
+        const p = a.paths[a.groups[i] ?? 0]
+        p.moveTo(r[0], r[1]); a.outline.moveTo(r[0], r[1])
+        for (let k = 2; k < r.length; k += 2) { p.lineTo(r[k], r[k + 1]); a.outline.lineTo(r[k], r[k + 1]) }
+        p.closePath(); a.outline.closePath()
+      }
+    })
+    a.c = mid(a.box)
+  }
+}
+const logo = await load("../public/icon-512.png")
+await Promise.all([loadLevel(data.world, true, 512), loadLevel(data.first, false, 512), loadLevel(data.towns, false, 512)])
+await Promise.all([document.fonts.load(`800 ${64 * U}px "Playfair Display"`), document.fonts.load(`700 ${64 * U}px "Playfair Display"`)])
+{ // the logo's own background colour, so the frame matches it exactly
+  const c = new OffscreenCanvas(1, 1), x = c.getContext("2d")
+  x.drawImage(logo, 4, 4, 1, 1, 0, 0, 1, 1)
+  const [r, g, b] = x.getImageData(0, 0, 1, 1).data
+  CREAM = `rgb(${r},${g},${b})`
+}
+
+// When each area appears: states outwards from the division the camera is heading
+// for, towns outwards from the biggest city (the largest town by area here).
+const hub = data.towns.reduce((m, a) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]) > (m.box[2] - m.box[0]) * (m.box[3] - m.box[1]) ? a : m)
+const HUB = q.get("hub") ? data.towns.find(a => a.id === q.get("hub")) : data.towns.find(a => /^S[ãa]o Paulo$/.test(a.n)) ?? hub
+function order(areas, [cx, cy], [t0, t1]) {
+  const d = areas.map(a => Math.hypot(a.c[0] - cx, a.c[1] - cy)), max = Math.max(...d)
+  areas.forEach((a, i) => { a.at = lerp(t0, t1 - 0.35, Math.pow(d[i] / max, 0.8)) })
+}
+order(data.first, division.c, T.states)
+order(data.towns, HUB.c, T.towns)
+
+// ───────── camera ─────────
+// x, y: the map point at the middle of the frame; s: pixels per map unit.
+const fit = (b, fw, fh) => Math.min((W * fw) / (b[2] - b[0]), (H * fh) / (b[3] - b[1]))
+const tall = H > W
+const K0 = { x: tall ? country.c[0] - 30 : 230, y: 10, s: tall ? W / 2250 : H / 2850 }
+const K1 = { x: country.c[0], y: country.c[1], s: fit(country.box, 0.9, 0.62) }
+const K2 = { x: division.c[0], y: division.c[1], s: fit(division.box, 0.94, 0.6) }
+const K3 = { x: HUB.c[0] + (HUB.box[2] - HUB.box[0]) * 0.15, y: HUB.c[1] - (HUB.box[3] - HUB.box[1]) * 0.1, s: (W * 0.42) / (HUB.box[2] - HUB.box[0]) }
+/** Zoom from a to b, towards b: b's point slides to the middle of the frame in a straight line. */
+function zoom(a, b, e) {
+  const s = Math.exp(lerp(Math.log(a.s), Math.log(b.s), e))
+  const ox = (b.x - a.x) * a.s * (1 - e), oy = (b.y - a.y) * a.s * (1 - e)
+  return { x: b.x - ox / s, y: b.y - oy / s, s }
+}
+function camera(t) {
+  let c = K0
+  if (t >= T.dive3[0]) c = zoom(K2, K3, inOut(span(t, T.dive3)))
+  else if (t >= T.dive2[0]) c = zoom(K1, K2, inOut(span(t, T.dive2)))
+  else if (t >= T.dive1[0]) c = zoom(K0, K1, inOut(span(t, T.dive1)))
+  // Always falling a little, so the frame never sits still between dives.
+  const creep = Math.exp(0.011 * Math.max(0, t - T.clear[0]))
+  return { x: c.x, y: c.y, s: c.s * creep }
+}
+
+// ───────── the map ─────────
+function drawArea(a, cam, alpha, line) {
+  const [x0, y0, x1, y1] = a.box
+  const hw = W / 2 / cam.s, hh = H / 2 / cam.s
+  if (x1 < cam.x - hw || x0 > cam.x + hw || y1 < cam.y - hh || y0 > cam.y + hh) return
+  if ((x1 - x0) * cam.s < 0.4 && (y1 - y0) * cam.s < 0.4) return
+  const im = a.f ? images.get(a.f) : null
+  ctx.globalAlpha = alpha
+  if (!im) { ctx.fillStyle = LAND; ctx.fill(a.outline, "evenodd") }
+  else a.paths.forEach((p, g) => {
+    const r = a.rects[g]; if (!r) return
+    ctx.save()
+    ctx.clip(p, "evenodd")
+    const [x, y, w, h] = r, iw = im.width, ih = im.height
+    // Land past the flag's edge shows that edge (as the app's map does).
+    const L = x - x0, R = x1 - (x + w), Tp = y - y0, B = y1 - (y + h), e = 0.5 / cam.s
+    if (L > e) ctx.drawImage(im, 0, 0, 1, ih, x0 - e, y, L + 2 * e, h)
+    if (R > e) ctx.drawImage(im, iw - 1, 0, 1, ih, x + w - e, y, R + 2 * e, h)
+    if (Tp > e) ctx.drawImage(im, 0, 0, iw, 1, x0 - e, y0 - e, x1 - x0 + 2 * e, Tp + 2 * e)
+    if (B > e) ctx.drawImage(im, 0, ih - 1, iw, 1, x0 - e, y + h - e, x1 - x0 + 2 * e, B + 2 * e)
+    ctx.drawImage(im, x, y, w, h)
+    ctx.restore()
+  })
+  if (line > 0) {
+    ctx.globalAlpha = alpha * line
+    ctx.lineWidth = (1.1 * U) / cam.s
+    ctx.strokeStyle = INK
+    ctx.stroke(a.outline)
+  }
+  ctx.globalAlpha = 1
+}
+/** A level filling in: each area fades up at its own moment, with a brief white glint. */
+function drawLevel(areas, cam, t, line) {
+  for (const a of areas) {
+    const e = clamp((t - a.at) / 0.32)
+    if (e <= 0) continue
+    drawArea(a, cam, easeOut(e), line)
+    if (e < 1) {
+      ctx.globalAlpha = 0.55 * (1 - e)
+      ctx.fillStyle = WHITE
+      ctx.fill(a.outline, "evenodd")
+      ctx.globalAlpha = 1
+    }
+  }
+}
+function drawMap(t) {
+  const cam = camera(t)
+  ctx.fillStyle = WATER
+  ctx.fillRect(0, 0, W, H)
+  ctx.save()
+  ctx.translate(W / 2, H / 2); ctx.scale(cam.s, cam.s); ctx.translate(-cam.x, -cam.y)
+  ctx.lineJoin = "round"
+  ctx.imageSmoothingQuality = "high"
+  // Borders thin out as a level is left behind, so the level in focus reads.
+  for (const a of data.world) drawArea(a, cam, 1, 0.5)
+  if (t > T.states[0]) drawLevel(data.first, cam, t, 0.6)
+  if (t > T.towns[0]) drawLevel(data.towns, cam, t, 0.55)
+  ctx.restore()
+}
+
+// ───────── clouds, in the logo's style: white, a dark outline, a flat base ─────────
+const SHAPES = [
+  [[-0.46, 0.05, 0.25], [-0.14, -0.2, 0.36], [0.24, -0.06, 0.29], [0.5, 0.1, 0.2]],
+  [[-0.42, 0.06, 0.22], [-0.16, -0.1, 0.28], [0.16, -0.24, 0.35], [0.47, 0.04, 0.24]],
+  [[-0.36, 0.02, 0.27], [0.02, -0.2, 0.34], [0.38, 0.03, 0.25]],
+]
+function cloud(x, y, size, shape, alpha = 1, flip = false) {
+  if (alpha <= 0) return
+  const circles = SHAPES[shape % SHAPES.length], lw = clamp(size * 0.03, 3 * U, 13 * U), base = 0.27
+  const fx = flip ? -1 : 1
+  ctx.save()
+  ctx.globalAlpha = alpha
+  ctx.translate(x, y)
+  for (const [grow, colour] of [[lw, INK], [0, WHITE]]) {
+    ctx.fillStyle = colour
+    ctx.beginPath()
+    for (const [cx, cy, r] of circles) { ctx.moveTo(fx * cx * size + r * size + grow, cy * size); ctx.arc(fx * cx * size, cy * size, r * size + grow, 0, Math.PI * 2) }
+    const l = Math.min(...circles.map(c => c[0])) * size, r = Math.max(...circles.map(c => c[0])) * size
+    const top = -0.05 * size, bot = base * size
+    ctx.roundRect(fx > 0 ? l - grow : -r - grow, top, r - l + 2 * grow, bot - top + grow, [0, 0, (bot - top) / 2 + grow, (bot - top) / 2 + grow])
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+// Shot 1's clouds: [x, y (design px, frame-centred), size, shape, drift px/s, depth (how fast the push moves it)]
+const SKY = [
+  [-400, -690, 280, 0, 14, 1.7], [360, -520, 200, 1, -10, 1.35], [-430, 120, 170, 2, 8, 1.3],
+  [420, 640, 300, 0, -14, 2.1], [-250, 830, 380, 1, 12, 2.6], [170, -880, 360, 2, -8, 2.4],
+]
+// The clouds that close over the frame and then part: [angle, distance, size, shape]
+const VEIL = (() => { const r = rng(7); return Array.from({ length: 11 }, (_, i) => [(i / 11) * Math.PI * 2 + r() * 0.4, 0.16 + r() * 0.3, 1.0 + r() * 0.7, i]) })()
+
+function drawLogoScene(t) {
+  ctx.fillStyle = CREAM
+  ctx.fillRect(0, 0, W, H)
+  const push = easeIn(span(t, T.push))
+  const z = (1 + 0.05 * clamp(t / T.push[0])) * (1 + 11 * push) // a slow drift in, then the push
+  const cx = W / 2, cy = H / 2 - 150 * U
+  // The logo and the name, growing from the globe's centre.
+  const size = 860 * U * z
+  ctx.imageSmoothingQuality = "high"
+  const up = easeOut(span(t, [0.15, 1.0]))
+  ctx.globalAlpha = up
+  ctx.drawImage(logo, cx - size / 2, cy - size / 2 + (1 - up) * 18 * U, size, size)
+  const name = easeOut(span(t, [0.55, 1.4]))
+  ctx.globalAlpha = name * (1 - span(t, [T.push[0], T.push[0] + 0.7]))
+  ctx.fillStyle = TEXT
+  ctx.font = `800 ${150 * U}px "Playfair Display", Georgia, serif`
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"
+  ctx.fillText("Globalio", cx, cy + (500 + 240 * (z - 1)) * U + (1 - name) * 14 * U)
+  ctx.globalAlpha = 1
+  // Clouds drift across; the push sends the near ones past the camera.
+  SKY.forEach(([x, y, s, shape, drift, depth], i) => {
+    const zz = 1 + (z - 1) * depth
+    const px = cx + (x + drift * t) * U * zz, py = H / 2 + y * U * zz
+    cloud(px, py, s * U * Math.sqrt(zz), shape, easeOut(span(t, [0.2 + i * 0.08, 1.2 + i * 0.08])), i % 2 === 1)
+  })
+}
+/** The veil: clouds closing in from all round as the camera enters them (shot 2), then parting (shot 3). */
+function drawVeil(t) {
+  const closing = easeIn(span(t, [T.push[0] + 0.5, T.white[1]]))
+  const opening = inOut(span(t, T.part))
+  const R = Math.hypot(W, H) / 2
+  for (const [ang, dist, size, shape] of VEIL) {
+    // Closing: from outside the frame to a ring round the middle. Opening: out past the edges, growing as they pass.
+    const d = t < T.clear[0] ? lerp(1.5, dist, closing) : lerp(dist, 1.75 + dist, opening)
+    const s = size * (t < T.clear[0] ? lerp(0.9, 1.5, closing) : lerp(1.5, 2.6, opening))
+    cloud(W / 2 + Math.cos(ang) * d * R, H / 2 + Math.sin(ang) * d * R * (tall ? 1 : 0.8), s * R * 0.75, shape, 1, shape % 2 === 0)
+  }
+}
+// Cloud banks left above and below the map from high up; they slide off as the fall begins.
+const BANKS = [[-0.34, -0.42, 0.62, 0, 10], [0.3, -0.37, 0.5, 1, -7], [0.05, -0.47, 0.7, 2, 5], [-0.3, 0.45, 0.55, 1, -9], [0.32, 0.47, 0.66, 0, 8], [0.0, 0.5, 0.5, 2, -5]]
+function drawBanks(t) {
+  const leave = easeIn(span(t, [T.dive1[0] - 1.6, T.dive1[0] + 1.5]))
+  const arrive = easeOut(span(t, [T.clear[0], T.clear[0] + 1.6]))
+  if (leave >= 1 || !tall) return
+  BANKS.forEach(([x, y, s, shape, drift], i) => {
+    const out = 1 + 1.6 * leave + 0.25 * (1 - arrive)
+    cloud(W / 2 + x * W * out + drift * U * (t - T.clear[0]), H / 2 + y * H * out, s * W * (1 + 0.5 * leave), shape, 1, i % 2 === 0)
+  })
+}
+
+// ───────── captions ─────────
+function caption(t) {
+  for (const [a, b, text] of CAPTIONS) {
+    if (t < a || t > b) continue
+    const e = easeOut(span(t, [a, a + 0.4])) * (1 - span(t, [b - 0.35, b]))
+    ctx.font = `800 ${70 * U}px "Playfair Display", Georgia, serif`
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"
+    const w = ctx.measureText(text).width + 110 * U, h = 132 * U
+    const x = W / 2 - w / 2, y = H * (tall ? 0.76 : 0.82) + (1 - easeOut(span(t, [a, a + 0.4]))) * 16 * U
+    ctx.globalAlpha = e
+    ctx.fillStyle = INK
+    ctx.beginPath(); ctx.roundRect(x - 5 * U, y - 5 * U, w + 10 * U, h + 10 * U, h); ctx.fill()
+    ctx.fillStyle = CREAM
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, h); ctx.fill()
+    ctx.fillStyle = TEXT
+    ctx.fillText(text, W / 2, y + h / 2 + 3 * U)
+    ctx.globalAlpha = 1
+  }
+}
+
+// ───────── a frame ─────────
+window.DURATION = T.end
+window.draw = t => {
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha = 1
+  if (t < T.clear[0]) drawLogoScene(t)
+  else { drawMap(t); drawBanks(t) }
+  if (t > T.push[0] && t < T.part[1]) drawVeil(t)
+  const white = t < T.clear[0] ? easeIn(span(t, T.white)) : 1 - inOut(span(t, T.clear))
+  if (white > 0) { ctx.globalAlpha = white; ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }
+  caption(t)
+}
+window.ready = true
+if (q.has("t")) window.draw(+q.get("t"))
+else if (!q.has("still")) { const t0 = performance.now(); const tick = () => { window.draw(((performance.now() - t0) / 1000) % T.end); requestAnimationFrame(tick) }; tick() }
+</script>
+</body>
+</html>
