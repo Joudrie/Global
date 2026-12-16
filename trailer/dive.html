@@ -52,9 +52,12 @@ const T = {
     { clip: "gacha", at: 48.0, from: 0, rate: 1.2, cut: "disc" },
   ],
   burst: 52.4,             // four more, quartered by a cross
-  close: [55.4, 56.5],     // the clouds close back over everything…
-  outro: 56.5,             // …and part on the logo, the address and the offer
-  end: 61.0,
+  studio: 55.5,            // Flag Studio: a flag built step by step (Sean's recording, cropped to the flag)
+  posters: 63.2,           // Poster Maker: six real posters (prep-posters.mjs), one after another, then all on a wall
+  wall: 72.6,
+  close: [74.0, 75.1],     // the clouds close back over everything…
+  outro: 75.1,             // …and part on the logo, the address and the offer
+  end: 79.6,
 }
 const STEP = 0.8
 const CAPTIONS = [
@@ -63,7 +66,9 @@ const CAPTIONS = [
   [19.2, 22.4, "And deeper."],
   [32.4, 35.3, "Know every one.", 0.79], // in the open row's panel, under its fact
   [36.4, 38.9, "Play them.", 0.885],
-  [53.5, 55.6, "58 games.", 0.468],
+  [53.5, 55.2, "58 games.", 0.468],
+  [56.1, 62.7, "Make your own.", 0.69],
+  [64.0, 72.4, "Print them.", 0.052],
 ]
 
 // ───────── helpers ─────────
@@ -476,7 +481,8 @@ function drawCodex(t) {
 // ───────── the games: frames filmed from the real app (trailer/capture.mjs → .cache/clips/<clip>/0000.jpg…) ─────────
 const BURST = ["flagle", "tierlist", "borderchain", "flagfusion"] // one still each (frame 5)
 const frames = new Map() // "clip/n" → image
-const LAST = { realorbot: 483, thepeel: 266, dailydig: 335, gacha: 295 } // gacha: a notification arrives after frame 300
+const studioFrame = t => (Math.max(0, t - T.studio - 0.3) / SPEED) * 60 * 2.45
+const LAST = { realorbot: 483, thepeel: 266, dailydig: 335, gacha: 295, studio: 890 } // gacha: a notification arrives after frame 300
 const frameKey = (clip, n) => `${clip}/${String(Math.max(0, Math.min(LAST[clip] ?? 8, Math.round(n)))).padStart(4, "0")}`
 /** The frame of its clip a game shows at t: 60 a second of the video (not of the timeline, which SPEED runs faster), times its rate. */
 const frameOf = (g, t) => g.from + ((t - g.at) / SPEED) * 60 * (g.rate ?? 1)
@@ -487,7 +493,8 @@ function clipsAt(t) {
     const next = T.games[i + 1]?.at ?? T.burst
     if (t >= g.at - CUT && t < next + CUT) out.push(frameKey(g.clip, frameOf(g, Math.max(g.at, Math.min(next, t)))))
   })
-  if (t >= T.burst - CUT) for (const c of BURST) out.push(frameKey(c, 5))
+  if (t >= T.burst - CUT && t < T.studio + CUT) for (const c of BURST) out.push(frameKey(c, 5))
+  if (t >= T.studio - CUT && t < T.posters + 1) out.push(frameKey("studio", studioFrame(t)))
   return out
 }
 /** Loads what a frame needs (the recorder awaits this before draw). */
@@ -536,9 +543,11 @@ const CUTS = {
 function drawGames(t) {
   // The scene: the game whose turn it is (the cut covers the swap at its `at`).
   let i = T.games.findLastIndex(g => t >= g.at)
-  if (t >= T.burst) drawBurst(t)
+  if (t >= T.studio) drawStudio(t)
+  else if (t >= T.burst) drawBurst(t)
   else if (i >= 0) { const g = T.games[i]; screen(frameKey(g.clip, frameOf(g, t))) }
   for (const g of T.games) if (Math.abs(t - g.at) < CUT) CUTS[g.cut]((t - g.at) / CUT)
+  if (Math.abs(t - T.studio) < CUT) CUTS.bands((t - T.studio) / CUT)
   // Into the burst: a cross wipes in from the middle (it stays as the burst's own cross).
   if (t < T.burst && t > T.burst - CUT) { ctx.fillStyle = CREAM; const e = easeIn((t - (T.burst - CUT)) / CUT); ctx.fillRect(0, H / 2 - (H / 2) * e, W, H * e) }
 }
@@ -563,6 +572,71 @@ function drawBurst(t) {
   })
 }
 
+
+// ───────── Flag Studio, then Poster Maker ─────────
+const POSTERS = [["canada", "13 flags"], ["europe", "Round flags"], ["world", "Sorted by color"], ["usa", "Vintage chart"], ["nordic", "Any theme"], ["max", "Up to 500 flags"]]
+const posterImgs = await Promise.all(POSTERS.map(([n]) => load(`./.cache/posters/${n}.png`)))
+const myFlag = await load("./.cache/posters/myflag.png")
+const SLOT = (T.wall - T.posters - 0.7) / POSTERS.length
+function sheet(im, cx, cy, w, h, rot = 0, alpha = 1) {
+  if (!im || alpha <= 0) return
+  ctx.save()
+  ctx.globalAlpha = alpha
+  ctx.translate(cx, cy); ctx.rotate(rot)
+  ctx.shadowColor = "rgba(74,50,18,0.28)"; ctx.shadowBlur = 44 * U; ctx.shadowOffsetY = 16 * U
+  ctx.fillStyle = "#fff"; ctx.fillRect(-w / 2, -h / 2, w, h)
+  ctx.shadowColor = "transparent"
+  ctx.drawImage(im, -w / 2, -h / 2, w, h)
+  ctx.strokeStyle = "rgba(74,50,18,0.35)"; ctx.lineWidth = 2 * U; ctx.strokeRect(-w / 2, -h / 2, w, h)
+  ctx.restore()
+}
+function drawStudio(t) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H)
+  // The flag shrinks away as the first poster grows out from behind it.
+  const out = inOut(span(t, [T.posters, T.posters + 0.8]))
+  const fw = Math.min(W * 0.87, H * 0.8) * lerp(1, 0.3, out), fh = fw / 1.5, cx = W / 2, cy = H * (tall ? 0.45 : 0.44)
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"
+  ctx.fillStyle = DIM; ctx.font = `700 ${30 * U}px Inter, system-ui, sans-serif`
+  ctx.globalAlpha = (1 - out) * easeOut(span(t, [T.studio + 0.2, T.studio + 0.7]))
+  try { ctx.letterSpacing = `${7 * U}px` } catch {}
+  ctx.fillText("FLAG STUDIO", cx, cy - fh / 2 - 70 * U)
+  try { ctx.letterSpacing = "0px" } catch {}
+  ctx.globalAlpha = 1
+  if (t >= T.posters) drawPosters(t)
+  const done = span(t, [T.posters - 0.5, T.posters - 0.2]) // the recording's last frame gives way to the flag as it was saved
+  sheet(frames.get(frameKey("studio", studioFrame(t))), cx, cy, fw, fh, 0, 1 - span(t, [T.posters + 0.45, T.posters + 0.8]))
+  if (done > 0) sheet(myFlag, cx, cy, fw, fh, 0, done * (1 - span(t, [T.posters + 0.45, T.posters + 0.8])))
+}
+function drawPosters(t) {
+  const n = POSTERS.length
+  const pw = tall ? 850 * U : H * 0.6, ph = pw * 4 / 3, cx = W / 2, cy = H * (tall ? 0.46 : 0.5)
+  const grow = inOut(span(t, [T.posters, T.posters + 0.8]))
+  // Which poster is in front: each slot holds, then slides on to the next.
+  const u = Math.min(n - 1, Math.max(0, (t - T.posters) / SLOT)), k = Math.floor(u)
+  const at = Math.min(n - 1, k + inOut(clamp((u - k - 0.66) / 0.34)))
+  const wall = inOut(span(t, [T.wall, T.wall + 0.8]))
+  // The wall: all six, two across (three across in a wide frame).
+  const cols = tall ? 2 : 3, rows = n / cols, gw = tall ? 430 * U : H * 0.3, gh = gw * 4 / 3, gap = tall ? 46 * U : H * 0.05
+  const gx0 = W / 2 - ((cols - 1) * (gw + gap)) / 2, gy0 = H / 2 - ((rows - 1) * (gh + gap)) / 2
+  const order = [...POSTERS.keys()].sort((a, b) => Math.abs(b - at) - Math.abs(a - at)) // the one in front is drawn last
+  for (const i of order) {
+    const off = i - at
+    if (Math.abs(off) > 1.6 && wall <= 0) continue
+    const x = lerp(cx + off * W * 0.92, gx0 + (i % cols) * (gw + gap), wall), y = lerp(cy, gy0 + Math.floor(i / cols) * (gh + gap), wall)
+    const sc = lerp((1 - 0.1 * Math.min(1, Math.abs(off))) * (i === 0 ? lerp(0.25, 1, grow) : 1), gw / pw, wall)
+    sheet(posterImgs[i], x, y, pw * sc, ph * sc, lerp(off * 0.05, 0, wall), i === 0 ? grow : 1)
+    // Its style, on a tag underneath.
+    const a = clamp(1 - Math.abs(off) * 2.2) * (1 - wall) * (i === 0 ? span(t, [T.posters + 0.6, T.posters + 0.9]) : 1)
+    if (a > 0) {
+      ctx.globalAlpha = a
+      ctx.font = `700 ${46 * U}px "Playfair Display", Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"
+      const w = ctx.measureText(POSTERS[i][1]).width + 84 * U, h = 96 * U, ty = cy + ph / 2 + 64 * U
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(x - w / 2, ty, w, h, h); ctx.fill()
+      ctx.fillStyle = CREAM; ctx.fillText(POSTERS[i][1], x, ty + h / 2 + 2 * U)
+      ctx.globalAlpha = 1
+    }
+  }
+}
 
 // ───────── the close: back up through the clouds to the logo ─────────
 function drawOutro(t) {
