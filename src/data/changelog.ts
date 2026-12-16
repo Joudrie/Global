@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-15",
+    title: "A new look: a simpler top bar, a faster Play page, and everything moves",
+    items: [
+      "The top bar is simpler: tap the Globalio logo to go to Today, tap your streak for the Daily Expedition. Language and Settings are now on your profile.",
+      "Play is one page you can scan: pick a category from the chips, three games to a row, and Surprise me next to the search.",
+      "Every game's poster now moves in its own way, one at a time as you scroll.",
+      "On Today, each carousel slide plays a small scene, and Flag Map's banner is a map of the world in flags that keeps turning.",
+    ],
+  },
+  {
+    date: "2026-12-15",
     title: "Codex: subdivisions always show their squares",
     items: [
       "In a country's Codex entry, Subdivisions is the same grid of squares everywhere. Regions without a flag keep their square, marked \"No flag\", in place of a plain list of names.",

@@ -595,7 +595,7 @@ test("a game opened from a content page's Play link: one Back returns to that pa
 // and in dev, off on globalio.app; ?ui=1 / ?ui=0 force it either way.
 test('the UI overhaul is on for the test site and dev only', async () => {
   const { uiOverhaulOn } = await import(new URL('../src/features.ts', import.meta.url).href)
-  assert.equal(uiOverhaulOn('', false, '/'), false)
+  assert.equal(uiOverhaulOn('', false, '/'), true, 'on for globalio.app')
   assert.equal(uiOverhaulOn('', false, '/Global/'), true)
   assert.equal(uiOverhaulOn('', true, '/'), true)
   assert.equal(uiOverhaulOn('?ui=1', false, '/'), true)
