@@ -52,7 +52,9 @@ const T = {
     { clip: "gacha", at: 48.0, from: 0, rate: 1.2, cut: "disc" },
   ],
   burst: 52.4,             // four more, quartered by a cross
-  end: 55.5,
+  close: [55.4, 56.5],     // the clouds close back over everything…
+  outro: 56.5,             // …and part on the logo, the address and the offer
+  end: 61.0,
 }
 const STEP = 0.8
 const CAPTIONS = [
@@ -61,7 +63,7 @@ const CAPTIONS = [
   [19.2, 22.4, "And deeper."],
   [32.4, 35.3, "Know every one.", 0.79], // in the open row's panel, under its fact
   [36.4, 38.9, "Play them.", 0.885],
-  [53.5, 55.5, "58 games.", 0.468],
+  [53.5, 55.6, "58 games.", 0.468],
 ]
 
 // ───────── helpers ─────────
@@ -561,6 +563,38 @@ function drawBurst(t) {
   })
 }
 
+
+// ───────── the close: back up through the clouds to the logo ─────────
+function drawOutro(t) {
+  const R = Math.hypot(W, H) / 2
+  const closing = inOut(span(t, T.close)), opening = inOut(span(t, [T.outro, T.outro + 2.2]))
+  if (t >= T.outro) {
+    // The opening's own scene, at rest (its clouds drifting), with the address and the offer under the name.
+    drawLogoScene(2 + (t - T.outro) * 0.3)
+    const cx = W / 2, cy = H / 2 - 150 * U
+    const a = easeOut(span(t, [T.outro + 0.9, T.outro + 1.5])), b = easeOut(span(t, [T.outro + 1.3, T.outro + 1.9]))
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"
+    ctx.font = `800 ${64 * U}px "Playfair Display", Georgia, serif`
+    const w = ctx.measureText("globalio.app").width + 120 * U, h = 124 * U, y = cy + 640 * U + (1 - a) * 16 * U
+    ctx.globalAlpha = a
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(cx - w / 2 - 5 * U, y - 5 * U, w + 10 * U, h + 10 * U, h); ctx.fill()
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(cx - w / 2, y, w, h, h); ctx.fill()
+    ctx.fillStyle = CREAM; ctx.fillText("globalio.app", cx, y + h / 2 + 3 * U)
+    ctx.globalAlpha = b
+    ctx.fillStyle = TEXT; ctx.font = `700 ${44 * U}px "Playfair Display", Georgia, serif`
+    ctx.fillText("Free. New games every month.", cx, cy + 578 * U + (1 - b) * 14 * U)
+    ctx.globalAlpha = 1
+  }
+  // The clouds: in from beyond the frame to cover it, then out again.
+  for (const [ang, dist, size, shape] of VEIL) {
+    const d = t < T.outro ? lerp(3.1 + dist, dist, closing) : lerp(dist, 3.1 + dist, opening)
+    const sz = size * (t < T.outro ? lerp(1.9, 1.5, closing) : lerp(1.5, 1.9, opening))
+    if (t < T.outro + 2.2) cloud(W / 2 + Math.cos(ang) * d * R, H / 2 + Math.sin(ang) * d * R * (tall ? 1 : 0.8), sz * R * 0.75, shape, 1, shape % 2 === 0)
+  }
+  const white = t < T.outro ? easeIn(span(t, [T.close[0] + 0.7, T.close[1]])) : 1 - inOut(span(t, [T.outro, T.outro + 0.9]))
+  if (white > 0) { ctx.globalAlpha = white; ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }
+}
+
 // ───────── captions ─────────
 function caption(t) {
   for (const [a, b, text, at] of CAPTIONS) {
@@ -595,7 +629,8 @@ window.draw = time => {
   if (t > T.push[0] && t < T.part[1]) drawVeil(t)
   const white = t < T.clear[0] ? easeIn(span(t, T.white)) : 1 - inOut(span(t, T.clear))
   if (white > 0) { ctx.globalAlpha = white; ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }
-  caption(t)
+  if (t < T.outro) caption(t)
+  if (t >= T.close[0]) drawOutro(t)
 }
 window.ready = true
 if (q.has("t")) window.draw(+q.get("t"))
