@@ -209,14 +209,16 @@ test('The Peel: brush sizes are drawn dots, not text glyphs', () => {
   assert.match(s, /minHeight: 40/)
 })
 
-test('Codex: a country whose regions have no flags lists their names, not a wall of "No flag" tiles', () => {
+// Sean, 2026-12-16: subdivisions are always the tile grid. Regions without a
+// flag keep their square with the "no flag" mark, as if one could be placed
+// there later; never a list of names in its place.
+test('Codex: a country whose regions have no flags still shows the tile grid, each square marked "no flag"', () => {
   const s = read('src/components/CodexCountry.tsx')
   const grid = s.slice(s.indexOf('function SubdivisionGrid'))
-  const flagless = grid.indexOf('subRegions.every(sr => !sr.flagUrl && (sr.noFlag || confirmedNoFlags))')
-  assert.ok(flagless > 0 && flagless < grid.indexOf('const hasGroups'), 'checked before any grid is drawn')
-  assert.match(grid, /t\('None of the \{n\} has an official flag of its own\.', \{ n: subRegions\.length \}\)/)
-  assert.match(grid, /subRegions\.map\(sr => <li key=\{sr\.code\}[^>]*>\{regionName\(sr\.name\)\}<\/li>\)/, 'a bulleted list, not a dot run')
-  assert.doesNotMatch(grid, /sr\.name\)\.join\(' · '\)/)
+  assert.doesNotMatch(grid, /subRegions\.every\(sr => !sr\.flagUrl/)
+  assert.doesNotMatch(grid, /has an official flag of its own/)
+  assert.doesNotMatch(grid.slice(0, grid.indexOf('\n}\n')), /<ul|<li/)
+  assert.match(s, /\(sr\.noFlag \|\| confirmedNoFlags\) \? <NoFlagPlaceholder \/>/)
 })
 
 test('Flag Fusion opens without naming the same colours half a million times', async () => {

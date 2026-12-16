@@ -504,22 +504,8 @@ function SubdivisionGrid({ subRegions, headerLabel, memberLabel, confirmedNoFlag
   const select = (sr: SubRegion) => setSel(p => (p?.code === sr.code ? null : sr))
   const tile = (sr: SubRegion) => <SubRegionTile key={sr.code} sr={sr} confirmedNoFlags={confirmedNoFlags} onSelect={select} selected={sel?.code === sr.code} />
   const panel = sel ? <SubDetailPanel sr={sel} facts={facts} onClose={() => setSel(null)} /> : null
-  // A country whose regions have no flags at all (Algeria's 58 provinces,
-  // Turkey's 81) showed a wall of identical "No flag" tiles. Say it once and
-  // list the names instead.
-  if (subRegions.every(sr => !sr.flagUrl && (sr.noFlag || confirmedNoFlags))) {
-    return (
-      <div className="mt-3" style={{ padding: '12px 14px', borderRadius: 12, background: T.surface, border: `1px solid ${T.line}` }}>
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: T.muted }}>
-          {subRegions.length === 1 ? t('It has no official flag of its own.') : t('None of the {n} has an official flag of its own.', { n: subRegions.length })}
-        </p>
-        {/* A bulleted list in two columns, not a run of "A · B · C" */}
-        <ul style={{ margin: '8px 0 0', paddingLeft: 18, columns: subRegions.length > 6 ? 2 : 1, columnGap: 20, fontSize: 12.5, lineHeight: 1.6, color: T.text }}>
-          {subRegions.map(sr => <li key={sr.code} style={{ breakInside: 'avoid' }}>{regionName(sr.name)}</li>)}
-        </ul>
-      </div>
-    )
-  }
+  // Always the tile grid, flags or not: a country whose regions have no flags
+  // shows the same squares, each with the "no flag" mark (Sean, 2026-12-16).
   const hasGroups = subRegions.some(sr => sr.group)
   if (!hasGroups) {
     return <div className="mt-3">{panel}<div style={GRID_STYLE}>{subRegions.map(tile)}</div></div>
