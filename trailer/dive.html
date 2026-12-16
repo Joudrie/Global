@@ -29,7 +29,7 @@ const T = {
   push: [3.4, 5.1],        // into the clouds
   white: [4.55, 5.05],     // the screen whitens…
   clear: [5.5, 6.7],       // …and clears
-  part: [5.5, 8.4],        // the clouds part
+  part: [5.5, 7.6],        // the clouds part, and leave the frame
   dive1: [9.6, 13.2],      // to the country
   states: [11.7, 13.5],    // its states fill in
   dive2: [14.6, 18.2],     // to the state
@@ -116,7 +116,7 @@ order(data.towns, HUB.c, T.towns)
 // x, y: the map point at the middle of the frame; s: pixels per map unit.
 const fit = (b, fw, fh) => Math.min((W * fw) / (b[2] - b[0]), (H * fh) / (b[3] - b[1]))
 const tall = H > W
-const K0 = { x: tall ? country.c[0] - 30 : 230, y: 10, s: tall ? W / 2250 : H / 2850 }
+const K0 = { x: tall ? country.c[0] - 30 : 230, y: 10, s: tall ? W / 1980 : H / 2850 }
 const K1 = { x: country.c[0], y: country.c[1], s: fit(country.box, 0.9, 0.62) }
 const K2 = { x: division.c[0], y: division.c[1], s: fit(division.box, 0.94, 0.6) }
 const K3 = { x: HUB.c[0] + (HUB.box[2] - HUB.box[0]) * 0.15, y: HUB.c[1] - (HUB.box[3] - HUB.box[1]) * 0.1, s: (W * 0.42) / (HUB.box[2] - HUB.box[0]) }
@@ -267,18 +267,6 @@ function drawVeil(t) {
     cloud(W / 2 + Math.cos(ang) * d * R, H / 2 + Math.sin(ang) * d * R * (tall ? 1 : 0.8), s * R * 0.75, shape, 1, shape % 2 === 0)
   }
 }
-// Cloud banks left above and below the map from high up; they slide off as the fall begins.
-const BANKS = [[-0.34, -0.42, 0.62, 0, 10], [0.3, -0.37, 0.5, 1, -7], [0.05, -0.47, 0.7, 2, 5], [-0.3, 0.45, 0.55, 1, -9], [0.32, 0.47, 0.66, 0, 8], [0.0, 0.5, 0.5, 2, -5]]
-function drawBanks(t) {
-  const leave = easeIn(span(t, [T.dive1[0] - 1.6, T.dive1[0] + 1.5]))
-  const arrive = easeOut(span(t, [T.clear[0], T.clear[0] + 1.6]))
-  if (leave >= 1 || !tall) return
-  BANKS.forEach(([x, y, s, shape, drift], i) => {
-    const out = 1 + 1.6 * leave + 0.25 * (1 - arrive)
-    cloud(W / 2 + x * W * out + drift * U * (t - T.clear[0]), H / 2 + y * H * out, s * W * (1 + 0.5 * leave), shape, 1, i % 2 === 0)
-  })
-}
-
 // ───────── captions ─────────
 function caption(t) {
   for (const [a, b, text] of CAPTIONS) {
@@ -300,12 +288,14 @@ function caption(t) {
 }
 
 // ───────── a frame ─────────
-window.DURATION = T.end
-window.draw = t => {
+const SPEED = 1.13 // the whole piece, a little faster than its timeline
+window.DURATION = T.end / SPEED
+window.draw = time => {
+  const t = time * SPEED
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
   if (t < T.clear[0]) drawLogoScene(t)
-  else { drawMap(t); drawBanks(t) }
+  else drawMap(t)
   if (t > T.push[0] && t < T.part[1]) drawVeil(t)
   const white = t < T.clear[0] ? easeIn(span(t, T.white)) : 1 - inOut(span(t, T.clear))
   if (white > 0) { ctx.globalAlpha = white; ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }
@@ -313,7 +303,7 @@ window.draw = t => {
 }
 window.ready = true
 if (q.has("t")) window.draw(+q.get("t"))
-else if (!q.has("still")) { const t0 = performance.now(); const tick = () => { window.draw(((performance.now() - t0) / 1000) % T.end); requestAnimationFrame(tick) }; tick() }
+else if (!q.has("still")) { const t0 = performance.now(); const tick = () => { window.draw(((performance.now() - t0) / 1000) % window.DURATION); requestAnimationFrame(tick) }; tick() }
 </script>
 </body>
 </html>
