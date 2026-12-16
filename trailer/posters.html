@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>posters</title>
+<link rel="stylesheet" href="/src/index.css">
+<script type="module">
+// Makes real Poster Maker posters with the app's own code (served by `npx vite --port 5199`), for the trailer.
+import { loadMegaBase } from "/src/utils/megaCodexLoad.ts"
+import { buildMegaTags } from "/src/data/megaTags.ts"
+import { POSTER_PRESETS, resolvePreset } from "/src/data/posterPresets.ts"
+import { printUrl } from "/src/data/posterCountryFlags.ts"
+import { DEFAULT_OPTIONS, POSTER_STYLES, layoutPoster } from "/src/utils/posterLayout.ts"
+import { dataColors, fromShares, groupLabel, sortFlags } from "/src/utils/posterSort.ts"
+import { fetchFlag, measureColors, renderPreview } from "/src/utils/posterRender.ts"
+import { shownName } from "/src/utils/megaName.ts"
+
+const cmp = new Intl.Collator("en", { sensitivity: "base", numeric: true }).compare
+const byName = (a, b) => cmp(shownName(a), shownName(b))
+const mctx = document.createElement("canvas").getContext("2d")
+const measure = (text, f) => { mctx.font = f; return mctx.measureText(text).width }
+let tags
+const ready = loadMegaBase().then(all => { tags = buildMegaTags(all) })
+window.counts = async () => { await ready; return POSTER_PRESETS.map(p => [p.id, resolvePreset(p, tags, byName).flags.length]) }
+window.make = async ({ preset, custom, style, set = {}, width = 1200, title }) => {
+  await ready
+  const p = custom ?? POSTER_PRESETS.find(x => x.id === preset)
+  const opts = { ...DEFAULT_OPTIONS, ...(POSTER_STYLES.find(s => s.id === style)?.set ?? {}), title: title ?? p.title, ...set }
+  let items = resolvePreset(p, tags, byName).flags.map(flag => ({ flag, label: shownName(flag), url: printUrl(flag) }))
+  const src = new Map()
+  let at = 0
+  const next = async () => { const it = items[at++]; if (!it) return; src.set(it.url, await fetchFlag(it.url).catch(() => null)); return next() }
+  await Promise.all(Array.from({ length: 8 }, next))
+  items = items.filter(i => src.get(i.url))
+  const colors = new Map()
+  if (opts.sort === "color" || opts.sort === "colors")
+    for (const i of items) if (!dataColors(i.flag)) colors.set(i.url, fromShares(await measureColors(src.get(i.url)).catch(() => [])))
+  const sorted = sortFlags(items, opts.sort, { flag: x => x.flag, name: x => x.label, compare: cmp, colors: x => dataColors(x.flag) ?? colors.get(x.url) ?? null })
+  const groups = sorted.groups?.map(g => ({ label: groupLabel(g.id), count: g.count })) ?? null
+  const srcs = sorted.items.map(i => src.get(i.url))
+  const L = layoutPoster(srcs.length, opts, i => sorted.items[i].label, i => srcs[i].aspect, measure, "", groups)
+  const blob = await renderPreview(L, opts.shape, opts.fit, srcs, width)
+  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob) })
+  return { n: srcs.length, data }
+}
+window.ok = true
+</script>

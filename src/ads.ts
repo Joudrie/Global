@@ -30,3 +30,5 @@ export const ADS_ENABLED = ADSENSE_CLIENT.startsWith("ca-pub-")
 // The $2 Supporter unlock stays hidden until real checkout exists, so nothing
 // on the site reads as unfinished ("Checkout coming soon") during ad review.
 export const SUPPORTER_LIVE = false
+/** Sean's Ko-fi page: tips that keep the site free. A plain link out; nothing is unlocked by it. */
+export const KOFI_URL = "https://ko-fi.com/globalio"

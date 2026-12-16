@@ -1,0 +1,741 @@
+<!doctype html>
+<!-- Trailer, shots 1-4: the logo above drifting clouds, a push through them to
+     white, and a fall towards the flag map: the world, a country's states, one
+     state's towns. Drawn frame by frame: window.draw(seconds) paints one frame
+     (trailer/render.mjs records them). ?w=1080&h=1920 sets the frame; ?t=12 shows
+     one moment; with neither it plays. Data: trailer/prep.mjs. -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=block">
+<style>html,body{margin:0;background:#111}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+const q = new URLSearchParams(location.search)
+const W = +(q.get("w") ?? 1080), H = +(q.get("h") ?? 1920)
+const U = Math.min(W, H) / 1080 // one design pixel
+const canvas = document.getElementById("c")
+canvas.width = W; canvas.height = H
+const ctx = canvas.getContext("2d")
+
+// The app's own scene colours (src/flagmap/engine.ts) and the logo's.
+const WATER = "#f2ead8", LAND = "#c8a878", INK = "#4a3212", TEXT = "#3b2710", WHITE = "#ffffff"
+let CREAM = "#fbf3e3" // replaced by the logo's own background once it has loaded
+
+// ───────── timeline (seconds) ─────────
+const T = {
+  push: [3.4, 5.1],        // into the clouds
+  white: [4.55, 5.05],     // the screen whitens…
+  clear: [5.5, 6.7],       // …and clears
+  part: [5.5, 8.1],        // the clouds part, and slide right out of the frame
+  dive1: [9.6, 13.2],      // to the country
+  states: [11.7, 13.5],    // its states fill in
+  dive2: [14.6, 18.2],     // to the state
+  towns: [16.9, 19.6],     // its towns fill in
+  dive3: [19.9, 23.2],     // down to the streets
+  lift: [23.3, 24.5],      // the last town's flag lifts off the map…
+  land: [24.5, 25.5],      // …and lands as a row of the Codex
+  stream: [25.9, 29.6],    // the Codex scrolls through its sections
+  open: [30.1, 30.8],      // a row opens
+  family: 31.4,            // its flag turns into its relatives, one every STEP
+  // The games: clips of the real app (trailer/capture.mjs), each from `at` to the next one's.
+  games: [
+    // clip, when it starts, its first frame (60 a second), how fast it plays, the cut into it.
+    // Real or Bot, The Peel and Gacha are Sean's own phone recordings, cropped to the app (no status or Safari bar):
+    //   ffmpeg -i rec.mov -vf "fps=60,crop=1206:2144:0:196,scale=1080:1920:flags=lanczos" -q:v 2 -start_number 0 .cache/clips/<clip>/%04d.jpg
+    // Daily Dig is capture.mjs's. (Running capture.mjs for one of the three replaces the phone footage.)
+    // `to`: the frame where the cut to the next shot starts (no frame after the moment has landed); `at` is worked out below.
+    { clip: "realorbot", from: 15, to: 190, rate: 1.2, cut: "stripes", say: "Spot the fake!", y: 0.885 },   // until Greece is up
+    { clip: "thepeel", from: 40, to: 124, rate: 1.0, cut: "disc", say: "Scratch to reveal!", y: 0.66 },       // until 34% is scratched
+    { clip: "dailydig", from: 92, to: 200, rate: 1.0, cut: "bands", say: "Dig deeper!", y: 0.5 },             // from the first frame of drilling
+    { clip: "gacha", from: 15, to: 235, rate: 1.25, cut: "disc", say: "Collect flags!", y: 0.115 },
+  ],
+  burst: 52.4,             // four more, quartered by a cross
+  studio: 55.5,            // Flag Studio: a flag built step by step (Sean's recording, cropped to the flag)
+  posters: 63.2,           // Poster Maker: six real posters (prep-posters.mjs), one after another, then all on a wall
+  wall: 72.6,
+  close: [74.0, 75.1],     // the clouds close back over everything…
+  outro: 75.1,             // …and part on the logo, the address and the offer
+  end: 79.6,
+}
+const STEP = 0.8
+const CAPTIONS = [
+  // Each one names what has just come into view.
+  [6.9, 9.9, "Every country on Earth."],
+  [11.9, 14.7, "Every state."],          // as Brazil's states fade in
+  [17.0, 20.0, "Even the towns!"],       // as São Paulo's towns fade in
+  [32.4, 35.3, "Know every flag!", 0.79], // in the open row's panel, under its fact
+]
+// The whole piece runs this much faster than its timeline, and the logo's still opening is cut to a beat.
+const SPEED = 1.2
+const SKIP = [0.25, 2.3]
+const timeline = time => { const t = time * SPEED; return t > SKIP[0] ? t + SKIP[1] - SKIP[0] : t }
+const CUT = 0.34 // half a cut: the cover closes for this long, then opens
+// The red disc takes its time (Sean: at the faster speed it hit you in the face).
+const half = g => (g?.cut === "disc" ? 0.52 : CUT)
+// The games follow one another with no gap; everything after them moves up to match.
+{
+  let at = 35.9
+  T.games.forEach((g, i) => {
+    g.at = at
+    at += ((g.to - g.from) / (60 * g.rate)) * SPEED + half(T.games[i + 1])
+    CAPTIONS.push([g.at + 0.3, at - 0.25, g.say, g.y])
+  })
+  T.burst = at
+  T.studio = at + 2.7
+  T.posters = T.studio + 7.3
+  T.wall = T.posters + 8.6
+  T.close = [T.wall + 1.5, T.wall + 2.6]
+  T.outro = T.close[1]
+  T.end = T.outro + 4.6
+  CAPTIONS.push([T.burst + 1.0, T.studio - 0.3, "58 games. All free!", 0.468],
+    [T.studio + 0.6, T.posters - 0.4, "Design your own flag!", 0.69],
+    [T.posters + 0.8, T.wall - 0.2, "Turn them into posters!", 0.052])
+}
+
+// ───────── helpers ─────────
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const span = (t, [a, b]) => clamp((t - a) / (b - a))
+const lerp = (a, b, e) => a + (b - a) * e
+const inOut = e => e < 0.5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2
+const easeIn = e => e * e * e
+const easeOut = e => 1 - Math.pow(1 - e, 3)
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296) }
+
+// ───────── data ─────────
+const data = await (await fetch("./.cache/data.json")).json()
+const country = data.world.find(a => a.id === data.cc)
+const division = data.first.find(a => a.id === data.div)
+const mid = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]
+
+const images = new Map()
+function load(src) {
+  return new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src })
+}
+/** A flag ready to draw: SVGs are rasterised once (drawing an SVG re-renders it every time). */
+async function flag(f, own, px) {
+  // The first level's flags, and every "cf/…" flag, are the app's own; a deeper level's "flagmap/f/…" were downloaded by prep.mjs.
+  const im = await load(own || !f.startsWith("flagmap/f/") ? "../public/" + f : "./.cache/f/" + f.split("/").pop())
+  if (!im) return null
+  if (!f.endsWith(".svg")) return im
+  const a = im.naturalWidth / im.naturalHeight || 1.5
+  const c = new OffscreenCanvas(px, Math.max(1, Math.round(px / a)))
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height)
+  return c
+}
+async function loadLevel(areas, own, px) {
+  await Promise.all(areas.filter(a => a.f).map(async a => { if (!images.has(a.f)) images.set(a.f, await flag(a.f, own, a.id === data.cc ? 1400 : px)) }))
+  for (const a of areas) {
+    // One path per landmass (its flag is glued to it), and one for the outline.
+    const n = Math.max(1, ...a.groups.map(g => g + 1))
+    a.paths = Array.from({ length: n }, () => new Path2D())
+    a.outline = new Path2D()
+    a.polys.forEach((poly, i) => {
+      for (const r of poly) {
+        const p = a.paths[a.groups[i] ?? 0]
+        p.moveTo(r[0], r[1]); a.outline.moveTo(r[0], r[1])
+        for (let k = 2; k < r.length; k += 2) { p.lineTo(r[k], r[k + 1]); a.outline.lineTo(r[k], r[k + 1]) }
+        p.closePath(); a.outline.closePath()
+      }
+    })
+    a.c = mid(a.box)
+  }
+}
+const logo = await load("../public/icon-512.png")
+await Promise.all([loadLevel(data.world, true, 512), loadLevel(data.first, false, 512), loadLevel(data.towns, false, 512)])
+await Promise.all([document.fonts.load(`800 ${64 * U}px "Playfair Display"`), document.fonts.load(`700 ${64 * U}px "Playfair Display"`)])
+{ // the logo's own background colour, so the frame matches it exactly
+  const c = new OffscreenCanvas(1, 1), x = c.getContext("2d")
+  x.drawImage(logo, 4, 4, 1, 1, 0, 0, 1, 1)
+  const [r, g, b] = x.getImageData(0, 0, 1, 1).data
+  CREAM = `rgb(${r},${g},${b})`
+}
+
+// When each area appears: states outwards from the division the camera is heading
+// for, towns outwards from the biggest city (the largest town by area here).
+const hub = data.towns.reduce((m, a) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]) > (m.box[2] - m.box[0]) * (m.box[3] - m.box[1]) ? a : m)
+const HUB = q.get("hub") ? data.towns.find(a => a.id === q.get("hub")) : data.towns.find(a => /^S[ãa]o Paulo$/.test(a.n)) ?? hub
+function order(areas, [cx, cy], [t0, t1]) {
+  const d = areas.map(a => Math.hypot(a.c[0] - cx, a.c[1] - cy)), max = Math.max(...d)
+  areas.forEach((a, i) => { a.at = lerp(t0, t1 - 0.35, Math.pow(d[i] / max, 0.8)) })
+}
+order(data.first, division.c, T.states)
+order(data.towns, HUB.c, T.towns)
+
+// ───────── camera ─────────
+// x, y: the map point at the middle of the frame; s: pixels per map unit.
+const fit = (b, fw, fh) => Math.min((W * fw) / (b[2] - b[0]), (H * fh) / (b[3] - b[1]))
+const tall = H > W
+const K0 = { x: tall ? country.c[0] - 30 : 230, y: 10, s: tall ? W / 1980 : H / 2850 }
+const K1 = { x: country.c[0], y: country.c[1], s: fit(country.box, 0.9, 0.62) }
+const K2 = { x: division.c[0], y: division.c[1], s: fit(division.box, 0.94, 0.6) }
+const K3 = { x: HUB.c[0] + (HUB.box[2] - HUB.box[0]) * 0.15, y: HUB.c[1] - (HUB.box[3] - HUB.box[1]) * 0.1, s: (W * 0.42) / (HUB.box[2] - HUB.box[0]) }
+/** Zoom from a to b, towards b: b's point slides to the middle of the frame in a straight line. */
+function zoom(a, b, e) {
+  const s = Math.exp(lerp(Math.log(a.s), Math.log(b.s), e))
+  const ox = (b.x - a.x) * a.s * (1 - e), oy = (b.y - a.y) * a.s * (1 - e)
+  return { x: b.x - ox / s, y: b.y - oy / s, s }
+}
+function camera(t) {
+  let c = K0
+  if (t >= T.dive3[0]) c = zoom(K2, K3, inOut(span(t, T.dive3)))
+  else if (t >= T.dive2[0]) c = zoom(K1, K2, inOut(span(t, T.dive2)))
+  else if (t >= T.dive1[0]) c = zoom(K0, K1, inOut(span(t, T.dive1)))
+  // Always falling a little, so the frame never sits still between dives.
+  const creep = Math.exp(0.011 * Math.max(0, t - T.clear[0]))
+  return { x: c.x, y: c.y, s: c.s * creep }
+}
+
+// ───────── the map ─────────
+function drawArea(a, cam, alpha, line) {
+  const [x0, y0, x1, y1] = a.box
+  const hw = W / 2 / cam.s, hh = H / 2 / cam.s
+  if (x1 < cam.x - hw || x0 > cam.x + hw || y1 < cam.y - hh || y0 > cam.y + hh) return
+  if ((x1 - x0) * cam.s < 0.4 && (y1 - y0) * cam.s < 0.4) return
+  const im = a.f ? images.get(a.f) : null
+  ctx.globalAlpha = alpha
+  if (!im) { ctx.fillStyle = LAND; ctx.fill(a.outline, "evenodd") }
+  else a.paths.forEach((p, g) => {
+    const r = a.rects[g]; if (!r) return
+    ctx.save()
+    ctx.clip(p, "evenodd")
+    const [x, y, w, h] = r, iw = im.width, ih = im.height
+    // Land past the flag's edge shows that edge (as the app's map does).
+    const L = x - x0, R = x1 - (x + w), Tp = y - y0, B = y1 - (y + h), e = 0.5 / cam.s
+    if (L > e) ctx.drawImage(im, 0, 0, 1, ih, x0 - e, y, L + 2 * e, h)
+    if (R > e) ctx.drawImage(im, iw - 1, 0, 1, ih, x + w - e, y, R + 2 * e, h)
+    if (Tp > e) ctx.drawImage(im, 0, 0, iw, 1, x0 - e, y0 - e, x1 - x0 + 2 * e, Tp + 2 * e)
+    if (B > e) ctx.drawImage(im, 0, ih - 1, iw, 1, x0 - e, y + h - e, x1 - x0 + 2 * e, B + 2 * e)
+    ctx.drawImage(im, x, y, w, h)
+    ctx.restore()
+  })
+  if (line > 0) {
+    ctx.globalAlpha = alpha * line
+    ctx.lineWidth = (1.1 * U) / cam.s
+    ctx.strokeStyle = INK
+    ctx.stroke(a.outline)
+  }
+  ctx.globalAlpha = 1
+}
+/** A level filling in: each area fades up at its own moment, with a brief white glint. */
+function drawLevel(areas, cam, t, line) {
+  for (const a of areas) {
+    const e = clamp((t - a.at) / 0.32)
+    if (e <= 0) continue
+    drawArea(a, cam, easeOut(e), line)
+    if (e < 1) {
+      ctx.globalAlpha = 0.55 * (1 - e)
+      ctx.fillStyle = WHITE
+      ctx.fill(a.outline, "evenodd")
+      ctx.globalAlpha = 1
+    }
+  }
+}
+function drawMap(t) {
+  const cam = camera(t)
+  ctx.fillStyle = WATER
+  ctx.fillRect(0, 0, W, H)
+  ctx.save()
+  ctx.translate(W / 2, H / 2); ctx.scale(cam.s, cam.s); ctx.translate(-cam.x, -cam.y)
+  ctx.lineJoin = "round"
+  ctx.imageSmoothingQuality = "high"
+  // Borders thin out as a level is left behind, so the level in focus reads.
+  for (const a of data.world) drawArea(a, cam, 1, 0.5)
+  if (t > T.states[0]) drawLevel(data.first, cam, t, 0.6)
+  if (t > T.towns[0]) drawLevel(data.towns, cam, t, 0.55)
+  ctx.restore()
+}
+
+// ───────── clouds, in the logo's style: white, a dark outline, a flat base ─────────
+const SHAPES = [
+  [[-0.46, 0.05, 0.25], [-0.14, -0.2, 0.36], [0.24, -0.06, 0.29], [0.5, 0.1, 0.2]],
+  [[-0.42, 0.06, 0.22], [-0.16, -0.1, 0.28], [0.16, -0.24, 0.35], [0.47, 0.04, 0.24]],
+  [[-0.36, 0.02, 0.27], [0.02, -0.2, 0.34], [0.38, 0.03, 0.25]],
+]
+function cloud(x, y, size, shape, alpha = 1, flip = false) {
+  if (alpha <= 0) return
+  const circles = SHAPES[shape % SHAPES.length], lw = clamp(size * 0.03, 3 * U, 13 * U), base = 0.27
+  const fx = flip ? -1 : 1
+  ctx.save()
+  ctx.globalAlpha = alpha
+  ctx.translate(x, y)
+  for (const [grow, colour] of [[lw, INK], [0, WHITE]]) {
+    ctx.fillStyle = colour
+    ctx.beginPath()
+    for (const [cx, cy, r] of circles) { ctx.moveTo(fx * cx * size + r * size + grow, cy * size); ctx.arc(fx * cx * size, cy * size, r * size + grow, 0, Math.PI * 2) }
+    const l = Math.min(...circles.map(c => c[0])) * size, r = Math.max(...circles.map(c => c[0])) * size
+    const top = -0.05 * size, bot = base * size
+    ctx.roundRect(fx > 0 ? l - grow : -r - grow, top, r - l + 2 * grow, bot - top + grow, [0, 0, (bot - top) / 2 + grow, (bot - top) / 2 + grow])
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+// Shot 1's clouds: [x, y (design px, frame-centred), size, shape, drift px/s, depth (how fast the push moves it)]
+const SKY = [
+  [-400, -690, 280, 0, 14, 1.7], [360, -520, 200, 1, -10, 1.35], [-430, 120, 170, 2, 8, 1.3],
+  [420, 640, 300, 0, -14, 2.1], [-250, 830, 380, 1, 12, 2.6], [170, -880, 360, 2, -8, 2.4],
+]
+// The clouds that close over the frame and then part: [angle, distance, size, shape]
+const VEIL = (() => { const r = rng(7); return Array.from({ length: 11 }, (_, i) => [(i / 11) * Math.PI * 2 + r() * 0.4, 0.16 + r() * 0.3, 1.0 + r() * 0.7, i]) })()
+
+function drawLogoScene(t) {
+  ctx.fillStyle = CREAM
+  ctx.fillRect(0, 0, W, H)
+  const push = easeIn(span(t, T.push))
+  const z = (1 + 0.05 * clamp(t / T.push[0])) * (1 + 11 * push) // a slow drift in, then the push
+  const cx = W / 2, cy = H / 2 - 150 * U
+  // The logo and the name, growing from the globe's centre.
+  const size = 860 * U * z
+  ctx.imageSmoothingQuality = "high"
+  const up = easeOut(span(t, [0.15, 1.0]))
+  ctx.globalAlpha = up
+  ctx.drawImage(logo, cx - size / 2, cy - size / 2 + (1 - up) * 18 * U, size, size)
+  const name = easeOut(span(t, [0.55, 1.4]))
+  ctx.globalAlpha = name * (1 - span(t, [T.push[0], T.push[0] + 0.7]))
+  ctx.fillStyle = TEXT
+  ctx.font = `800 ${150 * U}px "Playfair Display", Georgia, serif`
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"
+  ctx.fillText("Globalio", cx, cy + (500 + 240 * (z - 1)) * U + (1 - name) * 14 * U)
+  ctx.globalAlpha = 1
+  // Clouds drift across; the push sends the near ones past the camera.
+  SKY.forEach(([x, y, s, shape, drift, depth], i) => {
+    const zz = 1 + (z - 1) * depth
+    const px = cx + (x + drift * t) * U * zz, py = H / 2 + y * U * zz
+    cloud(px, py, s * U * Math.sqrt(zz), shape, easeOut(span(t, [0.2 + i * 0.08, 1.2 + i * 0.08])), i % 2 === 1)
+  })
+}
+/** The veil: clouds closing in from all round as the camera enters them (shot 2), then parting (shot 3). */
+function drawVeil(t) {
+  const closing = easeIn(span(t, [T.push[0] + 0.5, T.white[1]]))
+  const opening = inOut(span(t, T.part))
+  const R = Math.hypot(W, H) / 2
+  for (const [ang, dist, size, shape] of VEIL) {
+    // Closing: from outside the frame to a ring round the middle. Opening: outwards until every one is wholly
+    // past the edge (3.1 frame radii out: the largest is about 1.7 across from its middle), growing as it passes.
+    const d = t < T.clear[0] ? lerp(1.5, dist, closing) : lerp(dist, 3.1 + dist, opening)
+    const s = size * (t < T.clear[0] ? lerp(0.9, 1.5, closing) : lerp(1.5, 1.9, opening))
+    cloud(W / 2 + Math.cos(ang) * d * R, H / 2 + Math.sin(ang) * d * R * (tall ? 1 : 0.8), s * R * 0.75, shape, 1, shape % 2 === 0)
+  }
+}
+
+// ───────── the Codex (the app's own rows: src/components/CodexParts.tsx, colours from src/ui/tokens.ts) ─────────
+const BG = "#FBF4E4", SURF = "#FCF6E7", LINE = "#DDCEAF", TXT = "#1F3A3C", MUTED = "#5F726D", DIM = "#7A6C56", ACCENT = "#5C8CA8"
+const codex = await (await fetch("./.cache/codex.json")).json()
+const CW = tall ? W : Math.min(W, H * 0.8), S = CW / 390, X0 = (W - CW) / 2, PAD = 16 * S
+const RH = 51 * S, SH = 44 * S, HEAD = 104 * S, PANEL = 400 * S
+const sans = (px, weight = 600) => `${weight} ${px * S}px Inter, system-ui, sans-serif`
+
+// The Nordic cross family, drawn (not images) so one can turn into the next: proportions and colours from each flag's law.
+// [width, height, cross from the hoist, cross width, inner cross width, cross from the top, field, cross, inner cross]
+const NORDIC = [
+  [37, 28, 12, 4, 0, 12, [200, 16, 46], [255, 255, 255], [255, 255, 255]],   // Denmark
+  [22, 16, 6, 4, 2, 6, [186, 12, 47], [255, 255, 255], [0, 32, 91]],          // Norway
+  [25, 18, 7, 4, 2, 7, [2, 82, 156], [255, 255, 255], [220, 30, 53]],         // Iceland
+  [16, 10, 5, 2, 0, 4, [0, 106, 167], [254, 204, 2], [254, 204, 2]],          // Sweden
+  [18, 11, 5, 3, 0, 4, [255, 255, 255], [0, 47, 108], [0, 47, 108]],          // Finland
+].map(([w, h, l, c, i, tp, f, o, n]) => ({ a: w / h, l: l / w, cw: c / w, iw: i / w, t: tp / h, ch: c / h, ih: i / h, f, o, n }))
+const mix = (a, b, e) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => lerp(v, b[k][i], e)) : lerp(a[k], b[k], e); return o }
+const rgb = c => `rgb(${c.map(Math.round).join(",")})`
+/** A Nordic cross flag, `h` tall, centred on x, y. */
+function nordic(f, x, y, h) {
+  const w = h * f.a, x0 = x - w / 2, y0 = y - h / 2
+  ctx.fillStyle = rgb(f.f); ctx.fillRect(x0, y0, w, h)
+  ctx.fillStyle = rgb(f.o); ctx.fillRect(x0 + f.l * w, y0, f.cw * w, h); ctx.fillRect(x0, y0 + f.t * h, w, f.ch * h)
+  if (f.iw > 0.001) {
+    ctx.fillStyle = rgb(f.n)
+    ctx.fillRect(x0 + (f.l + (f.cw - f.iw) / 2) * w, y0, f.iw * w, h); ctx.fillRect(x0, y0 + (f.t + (f.ch - f.ih) / 2) * h, w, f.ih * h)
+  }
+  return [x0, y0, w, h]
+}
+/** Where the family is at t: the flag drawn, and which two names it is between. */
+function familyAt(t) {
+  const k = clamp((t - T.family) / STEP, 0, NORDIC.length - 1), i = Math.min(NORDIC.length - 2, Math.floor(k))
+  const e = inOut(clamp((k - i) / 0.55)) // the change takes 55% of a step; the rest it holds
+  return { flag: mix(NORDIC[i], NORDIC[i + 1], e), from: i, to: i + 1, e }
+}
+
+// The list: the towns round the one that landed, then a few rows of each section, ending at the countries.
+const near = data.towns.filter(a => a.f && a !== HUB).sort((p, q) => Math.hypot(p.c[0] - HUB.c[0], p.c[1] - HUB.c[1]) - Math.hypot(q.c[0] - HUB.c[0], q.c[1] - HUB.c[1])).slice(0, 8)
+const townRow = a => ({ type: "row", title: a.n, sub: `${division.n}, ${country.n}`, img: images.get(a.f) })
+const items = [{ type: "section", label: "Counties & towns", count: data.towns.filter(a => a.f).length }, ...near.slice(0, 4).map(townRow), { ...townRow(HUB), hero: true }, ...near.slice(4).map(townRow)]
+for (const sec of codex.sections) {
+  items.push({ type: "section", label: sec.label, count: sec.count })
+  for (const r of sec.rows) {
+    const img = await load("../public" + r.url)
+    // An SVG that embeds another file can't be recorded (it taints the canvas): leave that row out.
+    try { const c = new OffscreenCanvas(2, 2), x = c.getContext("2d"); x.drawImage(img, 0, 0, 2, 2); x.getImageData(0, 0, 1, 1) } catch { console.warn("left out (unrecordable flag):", r.title); continue }
+    items.push({ type: "row", title: r.title, sub: r.sub, fact: r.fact, img, family: sec.label === "Countries" && r.title === codex.family[0].title })
+  }
+}
+{ let y = 0; for (const it of items) { it.y = y; y += it.type === "section" ? SH : RH } }
+const heroRow = items.find(i => i.hero), famRow = items.find(i => i.family)
+const HERO_Y = H * 0.44, FAM_Y = HEAD + SH + RH * 1.2
+const scrollAt = t => lerp(heroRow.y - HERO_Y, famRow.y - FAM_Y, inOut(span(t, T.stream)))
+
+function contain(img, x, y, w, h) {
+  const a = img.width / img.height, iw = Math.min(w, h * a), ih = iw / a
+  ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih)
+}
+function tile(x, y) { // a row's bullet: the Codex's 46×30 tile
+  ctx.fillStyle = SURF; ctx.strokeStyle = LINE; ctx.lineWidth = S
+  ctx.beginPath(); ctx.roundRect(x, y, 46 * S, 30 * S, 5 * S); ctx.fill(); ctx.stroke()
+}
+function chevron(x, y, turn, colour) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(turn * Math.PI)
+  ctx.strokeStyle = colour; ctx.lineWidth = 1.6 * S; ctx.lineCap = "round"; ctx.lineJoin = "round"
+  ctx.beginPath(); ctx.moveTo(-4.5 * S, -2.2 * S); ctx.lineTo(0, 2.2 * S); ctx.lineTo(4.5 * S, -2.2 * S); ctx.stroke()
+  ctx.restore()
+}
+function wrap(text, width, max) {
+  const out = []; let line = ""
+  for (const word of text.split(" ")) {
+    if (ctx.measureText(line + " " + word).width > width && line) { out.push(line); line = word } else line = line ? line + " " + word : word
+  }
+  out.push(line)
+  return out.length > max ? [...out.slice(0, max - 1), out[max - 1].replace(/[\s,;.]*$/, "") + "…"] : out
+}
+
+function drawCodex(t) {
+  const lift = inOut(span(t, T.lift)), land = inOut(span(t, T.land)), open = inOut(span(t, T.open))
+  // The map gives way to the Codex's paper.
+  ctx.globalAlpha = lift; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1
+
+  const scroll = scrollAt(t), fam = t >= T.family - 0.01 ? familyAt(t) : null
+  const heroIdx = items.indexOf(heroRow)
+  ctx.save()
+  ctx.beginPath(); ctx.rect(X0, HEAD, CW, H - HEAD); ctx.clip()
+  items.forEach((it, i) => {
+    let y = it.y - scroll + (it.y > famRow.y ? PANEL * open : 0)
+    if (y > H || y < HEAD - RH - (it === famRow ? PANEL : 0)) return
+    // The rows come in round the one that landed, nearest first.
+    const a = it.hero ? land : easeOut(span(t, [T.land[0] + 0.35 + 0.07 * Math.abs(i - heroIdx), T.land[0] + 0.75 + 0.07 * Math.abs(i - heroIdx)]))
+    if (a <= 0) return
+    y += (1 - a) * 14 * S * Math.sign(i - heroIdx)
+    ctx.globalAlpha = a
+    if (it.type === "section") {
+      ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"
+      ctx.font = sans(11.5, 700); ctx.fillStyle = TXT
+      ctx.letterSpacing = `${0.9 * S}px`
+      const label = it.label.toUpperCase(); ctx.fillText(label, X0 + PAD, y + SH - 11 * S)
+      const lw = ctx.measureText(label).width
+      ctx.letterSpacing = "0px"
+      ctx.font = sans(11.5, 500); ctx.fillStyle = DIM
+      ctx.fillText(it.count.toLocaleString("en-US"), X0 + PAD + lw + 8 * S, y + SH - 11 * S)
+      chevron(X0 + CW - PAD - 8 * S, y + SH - 15 * S, 1, ACCENT)
+      ctx.fillStyle = LINE; ctx.fillRect(X0 + PAD, y + SH - S, CW - 2 * PAD, S)
+    } else {
+      const isFam = it === famRow
+      if (isFam && open > 0) { ctx.globalAlpha = a * open * 0.09; ctx.fillStyle = ACCENT; ctx.beginPath(); ctx.roundRect(X0 + PAD - 6 * S, y, CW - 2 * PAD + 12 * S, RH, 8 * S); ctx.fill(); ctx.globalAlpha = a }
+      const tx = X0 + PAD, ty = y + (RH - 30 * S) / 2
+      if (!(it.hero && land < 1)) {
+        tile(tx, ty)
+        if (isFam && fam) { ctx.save(); ctx.beginPath(); ctx.roundRect(tx, ty, 46 * S, 30 * S, 5 * S); ctx.clip(); nordic(fam.flag, tx + 23 * S, ty + 15 * S, Math.min(30 * S, (46 * S) / fam.flag.a)); ctx.restore() }
+        else if (it.img) contain(it.img, tx + S, ty + S, 44 * S, 28 * S)
+      }
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"
+      const name = (title, alpha) => { ctx.globalAlpha = a * alpha; ctx.font = sans(14, 600); ctx.fillStyle = TXT; ctx.fillText(title, tx + 58 * S, y + (it.sub ? 23 : 30) * S) }
+      if (isFam && fam) { name(codex.family[fam.from].title, 1 - fam.e); name(codex.family[fam.to].title, fam.e) } else name(it.title, 1)
+      ctx.globalAlpha = a
+      if (it.sub) { ctx.font = sans(11, 400); ctx.fillStyle = MUTED; ctx.fillText(it.sub, tx + 58 * S, y + 39 * S) }
+      chevron(X0 + CW - PAD - 8 * S, y + RH / 2, isFam ? open : 0, ACCENT)
+      ctx.fillStyle = LINE; ctx.globalAlpha = a * 0.55; ctx.fillRect(X0 + PAD - 6 * S, y + RH - S, CW - 2 * PAD + 12 * S, S)
+      // The open row: its flag large, and a fact.
+      if (isFam && open > 0) {
+        ctx.save()
+        ctx.beginPath(); ctx.rect(X0, y + RH, CW, PANEL * open); ctx.clip()
+        ctx.globalAlpha = a * open
+        const fh = 180 * S, cy = y + RH + 18 * S + fh / 2
+        const f = fam ? fam.flag : NORDIC[0]
+        ctx.shadowColor = "rgba(60,40,15,0.22)"; ctx.shadowBlur = 18 * S; ctx.shadowOffsetY = 5 * S
+        const [fx, fy, fw] = nordic(f, W / 2, cy, fh)
+        ctx.shadowColor = "transparent"
+        ctx.strokeStyle = LINE; ctx.lineWidth = S; ctx.strokeRect(fx, fy, fw, fh)
+        ctx.font = sans(13, 400); ctx.fillStyle = TXT; ctx.textAlign = "center"
+        const fact = (text, alpha) => { ctx.globalAlpha = a * open * alpha; wrap(text, CW - 2 * PAD - 24 * S, 2).forEach((l, k) => ctx.fillText(l, W / 2, cy + fh / 2 + 34 * S + k * 19 * S)) }
+        if (fam) { fact(codex.family[fam.from].fact, 1 - fam.e); fact(codex.family[fam.to].fact, fam.e) } else fact(it.fact, 1)
+        ctx.restore()
+      }
+    }
+    ctx.globalAlpha = 1
+  })
+  ctx.restore()
+
+  // The Codex's header, over the list.
+  const head = easeOut(span(t, [T.land[0] + 0.2, T.land[1]]))
+  if (head > 0) {
+    ctx.globalAlpha = head
+    ctx.fillStyle = BG; ctx.fillRect(X0, 0, CW, HEAD)
+    ctx.fillStyle = LINE; ctx.fillRect(X0, HEAD - S, CW, S)
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"
+    ctx.fillStyle = TXT; ctx.font = `800 ${30 * S}px "Playfair Display", Georgia, serif`
+    ctx.fillText("Codex", X0 + PAD, HEAD - 22 * S)
+    ctx.textAlign = "right"; ctx.font = sans(13, 600); ctx.fillStyle = MUTED
+    ctx.fillText(`${codex.total.toLocaleString("en-US")} flags`, X0 + CW - PAD, HEAD - 24 * S)
+    ctx.globalAlpha = 1
+  }
+
+  // A tap on the row that opens.
+  const tap = span(t, [T.open[0] - 0.3, T.open[0] + 0.25])
+  if (tap > 0 && tap < 1) {
+    ctx.globalAlpha = 0.28 * (1 - tap); ctx.fillStyle = TXT
+    ctx.beginPath(); ctx.arc(W / 2, FAM_Y + RH / 2, (10 + 26 * easeOut(tap)) * S, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1
+  }
+
+  // The flag in flight: off the map where it was glued, up to the middle, down into its row's tile.
+  if (land < 1) {
+    const cam = camera(t), im = images.get(HUB.f), [gx, gy, gw, gh] = HUB.rects[0]
+    const from = [W / 2 + (gx - cam.x) * cam.s, H / 2 + (gy - cam.y) * cam.s, gw * cam.s, gh * cam.s]
+    const a = im.width / im.height, bw = CW * 0.64, big = [W / 2 - bw / 2, H * 0.42 - bw / a / 2, bw, bw / a]
+    const th = Math.min(28 * S, (44 * S) / a), tw = th * a
+    const small = [X0 + PAD + 23 * S - tw / 2, HERO_Y + RH / 2 - th / 2, tw, th]
+    const r = big.map((v, k) => land > 0 ? lerp(v, small[k], land) : lerp(from[k], v, lift))
+    ctx.globalAlpha = easeOut(span(t, [T.lift[0], T.lift[0] + 0.45]))
+    ctx.shadowColor = "rgba(60,40,15,0.3)"; ctx.shadowBlur = 30 * S * (1 - land); ctx.shadowOffsetY = 10 * S * (1 - land)
+    ctx.drawImage(im, ...r)
+    ctx.shadowColor = "transparent"
+    ctx.strokeStyle = LINE; ctx.lineWidth = S; ctx.strokeRect(...r)
+    ctx.globalAlpha = 1
+  }
+}
+
+
+// ───────── the games: frames filmed from the real app (trailer/capture.mjs → .cache/clips/<clip>/0000.jpg…) ─────────
+const BURST = ["flagle", "tierlist", "borderchain", "flagfusion"] // one still each (frame 5)
+const frames = new Map() // "clip/n" → image
+// Flag Studio's recording: the flag as it started, three shuffles of its colors, then straight to the scheme that gets built on
+// (the recording has a dozen more shuffles in between: too much flashing).
+const studioFrame = t => { const n = (Math.max(0, t - T.studio - 0.35) / SPEED) * 60 * 1.7; return n < 94 ? n : n + 326 }
+const LAST = { realorbot: 483, thepeel: 266, dailydig: 335, gacha: 295, studio: 890 } // gacha: a notification arrives after frame 300
+const frameKey = (clip, n) => `${clip}/${String(Math.max(0, Math.min(LAST[clip] ?? 8, Math.round(n)))).padStart(4, "0")}`
+/** The frame of its clip a game shows at t: 60 a second of the video (not of the timeline, which SPEED runs faster), times its rate. */
+const frameOf = (g, t) => g.from + ((t - g.at) / SPEED) * 60 * (g.rate ?? 1)
+/** The clip frames a moment shows: the game playing, and during a cut the one before it too. */
+function clipsAt(t) {
+  const out = []
+  T.games.forEach((g, i) => {
+    const next = T.games[i + 1]?.at ?? T.burst
+    if (t >= g.at - 0.6 && t < next + 0.6) out.push(frameKey(g.clip, frameOf(g, Math.max(g.at, Math.min(next, t)))))
+  })
+  if (t >= T.burst - CUT && t < T.studio + CUT) for (const c of BURST) out.push(frameKey(c, 5))
+  if (t >= T.studio - CUT && t < T.posters + 1) out.push(frameKey("studio", studioFrame(t)))
+  return out
+}
+/** Loads what a frame needs (the recorder awaits this before draw). */
+window.prepare = async time => {
+  const need = clipsAt(timeline(time))
+  await Promise.all(need.filter(k => !frames.has(k)).map(async k => { const im = await load(`./.cache/clips/${k}.jpg`); if (im) await im.decode().catch(() => {}); frames.set(k, im) }))
+  for (const k of frames.keys()) if (!need.includes(k) && frames.size > 24) frames.delete(k)
+}
+// The app's phone screen in the frame: all of a tall frame; in a wide one, a phone in the middle.
+const PHONE = tall ? [0, 0, W, H] : [(W - H * 0.9 * 9 / 16) / 2, H * 0.05, H * 0.9 * 9 / 16, H * 0.9]
+function screen(key) {
+  const im = frames.get(key); if (!im) return
+  if (!tall) { ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H); ctx.save(); ctx.beginPath(); ctx.roundRect(...PHONE, 28 * U); ctx.clip() }
+  ctx.drawImage(im, ...PHONE)
+  if (!tall) ctx.restore()
+}
+// The cuts are flags' own shapes. e: -1 → 0 the cover closes over the old scene, 0 → 1 it opens on the new one.
+const CUTS = {
+  /** A vertical tricolour: three bands drop in one after another, then drop away. */
+  stripes(e) {
+    const cols = ["#C2735A", CREAM, "#1F3A3C"]
+    cols.forEach((c, i) => {
+      const k = clamp((e + 1) * 1.5 - i * 0.25), o = clamp(e * 1.5 - i * 0.25) // closing, opening (each band a beat behind the last)
+      ctx.fillStyle = c
+      ctx.fillRect((W * i) / 3 - 1, H * easeIn(o), W / 3 + 2, H * inOut(k) - H * easeIn(o))
+    })
+  },
+  /** A horizontal tricolour: the same, sideways. */
+  bands(e) {
+    const cols = ["#5C8CA8", CREAM, "#946620"]
+    cols.forEach((c, i) => {
+      const k = clamp((e + 1) * 1.5 - i * 0.25), o = clamp(e * 1.5 - i * 0.25)
+      ctx.fillStyle = c
+      ctx.fillRect(W * easeIn(o), (H * i) / 3 - 1, W * inOut(k) - W * easeIn(o), H / 3 + 2)
+    })
+  },
+  /** Japan's: a red disc swells from the middle to fill the frame, then shrinks away. */
+  disc(e) {
+    const r = Math.hypot(W, H) / 2 * 1.04 * (e < 0 ? easeIn(1 + e) : 1 - easeOut(e))
+    if (e < 0) { ctx.fillStyle = "rgba(255,255,255," + 0.9 * easeIn(1 + e) + ")"; ctx.fillRect(0, 0, W, H) } // the white field arrives with it
+    else { ctx.fillStyle = "rgba(255,255,255," + 0.9 * (1 - easeOut(e)) + ")"; ctx.fillRect(0, 0, W, H) }
+    ctx.fillStyle = "#BC002D"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2); ctx.fill()
+  },
+}
+function drawGames(t) {
+  // The scene: the game whose turn it is (the cut covers the swap at its `at`).
+  let i = T.games.findLastIndex(g => t >= g.at)
+  if (t >= T.studio) drawStudio(t)
+  else if (t >= T.burst) drawBurst(t)
+  else if (i >= 0) { const g = T.games[i]; screen(frameKey(g.clip, frameOf(g, t))) }
+  for (const g of T.games) if (Math.abs(t - g.at) < half(g)) CUTS[g.cut]((t - g.at) / half(g))
+  if (Math.abs(t - T.studio) < CUT) CUTS.bands((t - T.studio) / CUT)
+  // Into the burst: a cross wipes in from the middle (it stays as the burst's own cross).
+  if (t < T.burst && t > T.burst - CUT) { ctx.fillStyle = CREAM; const e = easeIn((t - (T.burst - CUT)) / CUT); ctx.fillRect(0, H / 2 - (H / 2) * e, W, H * e) }
+}
+/** Four more games, quartered by a cross like a flag's: each quarter is a whole phone screen at half size. */
+function drawBurst(t) {
+  ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H)
+  const [px, py, pw, ph] = PHONE, bar = 14 * U
+  BURST.forEach((c, i) => {
+    const e = easeOut(span(t, [T.burst + 0.05 + i * 0.22, T.burst + 0.4 + i * 0.22]))
+    if (e <= 0) return
+    const im = frames.get(frameKey(c, 5)); if (!im) return
+    const w = pw / 2 - bar * 1.5, h = ph / 2 - bar * 1.5
+    const x = px + bar + (i % 2) * (pw / 2 - bar / 2), y = py + bar + Math.floor(i / 2) * (ph / 2 - bar / 2)
+    ctx.save()
+    ctx.globalAlpha = e
+    ctx.translate(x + w / 2, y + h / 2); ctx.scale(0.94 + 0.06 * e, 0.94 + 0.06 * e); ctx.translate(-w / 2, -h / 2)
+    ctx.beginPath(); ctx.roundRect(0, 0, w, h, 18 * U); ctx.clip()
+    ctx.drawImage(im, 0, 0, w, h)
+    ctx.restore()
+    ctx.globalAlpha = e; ctx.strokeStyle = LINE; ctx.lineWidth = 2 * U
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 18 * U); ctx.stroke(); ctx.globalAlpha = 1
+  })
+}
+
+
+// ───────── Flag Studio, then Poster Maker ─────────
+const POSTERS = [["canada", "13 flags"], ["europe", "Round flags"], ["world", "Sorted by color"], ["usa", "Vintage chart"], ["nordic", "Any theme"], ["max", "Up to 500 flags"]]
+const posterImgs = await Promise.all(POSTERS.map(([n]) => load(`./.cache/posters/${n}.png`)))
+const myFlag = await load("./.cache/posters/myflag.png")
+const SLOT = (T.wall - T.posters - 0.7) / POSTERS.length
+function sheet(im, cx, cy, w, h, rot = 0, alpha = 1) {
+  if (!im || alpha <= 0) return
+  ctx.save()
+  ctx.globalAlpha = alpha
+  ctx.translate(cx, cy); ctx.rotate(rot)
+  ctx.shadowColor = "rgba(74,50,18,0.28)"; ctx.shadowBlur = 44 * U; ctx.shadowOffsetY = 16 * U
+  ctx.fillStyle = "#fff"; ctx.fillRect(-w / 2, -h / 2, w, h)
+  ctx.shadowColor = "transparent"
+  ctx.drawImage(im, -w / 2, -h / 2, w, h)
+  ctx.strokeStyle = "rgba(74,50,18,0.35)"; ctx.lineWidth = 2 * U; ctx.strokeRect(-w / 2, -h / 2, w, h)
+  ctx.restore()
+}
+function drawStudio(t) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H)
+  // The flag shrinks away as the first poster grows out from behind it.
+  const out = inOut(span(t, [T.posters, T.posters + 0.8]))
+  const fw = Math.min(W * 0.87, H * 0.8) * lerp(1, 0.3, out), fh = fw / 1.5, cx = W / 2, cy = H * (tall ? 0.45 : 0.44)
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"
+  ctx.fillStyle = DIM; ctx.font = `700 ${30 * U}px Inter, system-ui, sans-serif`
+  ctx.globalAlpha = (1 - out) * easeOut(span(t, [T.studio + 0.2, T.studio + 0.7]))
+  try { ctx.letterSpacing = `${7 * U}px` } catch {}
+  ctx.fillText("FLAG STUDIO", cx, cy - fh / 2 - 70 * U)
+  try { ctx.letterSpacing = "0px" } catch {}
+  ctx.globalAlpha = 1
+  if (t >= T.posters) drawPosters(t)
+  const done = span(t, [T.posters - 0.5, T.posters - 0.2]) // the recording's last frame gives way to the flag as it was saved
+  sheet(frames.get(frameKey("studio", studioFrame(t))), cx, cy, fw, fh, 0, 1 - span(t, [T.posters + 0.45, T.posters + 0.8]))
+  if (done > 0) sheet(myFlag, cx, cy, fw, fh, 0, done * (1 - span(t, [T.posters + 0.45, T.posters + 0.8])))
+}
+function drawPosters(t) {
+  const n = POSTERS.length
+  const pw = tall ? 850 * U : H * 0.6, ph = pw * 4 / 3, cx = W / 2, cy = H * (tall ? 0.46 : 0.5)
+  const grow = inOut(span(t, [T.posters, T.posters + 0.8]))
+  // Which poster is in front: each slot holds, then slides on to the next.
+  const u = Math.min(n - 1, Math.max(0, (t - T.posters) / SLOT)), k = Math.floor(u)
+  const at = Math.min(n - 1, k + inOut(clamp((u - k - 0.66) / 0.34)))
+  const wall = inOut(span(t, [T.wall, T.wall + 0.8]))
+  // The wall: all six, two across (three across in a wide frame).
+  const cols = tall ? 2 : 3, rows = n / cols, gw = tall ? 430 * U : H * 0.3, gh = gw * 4 / 3, gap = tall ? 46 * U : H * 0.05
+  const gx0 = W / 2 - ((cols - 1) * (gw + gap)) / 2, gy0 = H / 2 - ((rows - 1) * (gh + gap)) / 2
+  const order = [...POSTERS.keys()].sort((a, b) => Math.abs(b - at) - Math.abs(a - at)) // the one in front is drawn last
+  for (const i of order) {
+    const off = i - at
+    if (Math.abs(off) > 1.6 && wall <= 0) continue
+    const x = lerp(cx + off * W * 0.92, gx0 + (i % cols) * (gw + gap), wall), y = lerp(cy, gy0 + Math.floor(i / cols) * (gh + gap), wall)
+    const sc = lerp((1 - 0.1 * Math.min(1, Math.abs(off))) * (i === 0 ? lerp(0.25, 1, grow) : 1), gw / pw, wall)
+    sheet(posterImgs[i], x, y, pw * sc, ph * sc, lerp(off * 0.05, 0, wall), i === 0 ? grow : 1)
+    // Its style, on a tag underneath.
+    const a = clamp(1 - Math.abs(off) * 2.2) * (1 - wall) * (i === 0 ? span(t, [T.posters + 0.6, T.posters + 0.9]) : 1)
+    if (a > 0) {
+      ctx.globalAlpha = a
+      ctx.font = `700 ${46 * U}px "Playfair Display", Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"
+      const w = ctx.measureText(POSTERS[i][1]).width + 84 * U, h = 96 * U, ty = cy + ph / 2 + 64 * U
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(x - w / 2, ty, w, h, h); ctx.fill()
+      ctx.fillStyle = CREAM; ctx.fillText(POSTERS[i][1], x, ty + h / 2 + 2 * U)
+      ctx.globalAlpha = 1
+    }
+  }
+}
+
+// ───────── the close: back up through the clouds to the logo ─────────
+function drawOutro(t) {
+  const R = Math.hypot(W, H) / 2
+  const closing = inOut(span(t, T.close)), opening = inOut(span(t, [T.outro, T.outro + 2.2]))
+  if (t >= T.outro) {
+    // The opening's own scene, at rest (its clouds drifting), with the address and the offer under the name.
+    drawLogoScene(2 + (t - T.outro) * 0.3)
+    const cx = W / 2, cy = H / 2 - 150 * U
+    const a = easeOut(span(t, [T.outro + 0.9, T.outro + 1.5])), b = easeOut(span(t, [T.outro + 1.3, T.outro + 1.9]))
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"
+    ctx.font = `800 ${64 * U}px "Playfair Display", Georgia, serif`
+    const w = ctx.measureText("globalio.app").width + 120 * U, h = 124 * U, y = cy + 622 * U + (1 - a) * 16 * U
+    ctx.globalAlpha = a
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(cx - w / 2 - 5 * U, y - 5 * U, w + 10 * U, h + 10 * U, h); ctx.fill()
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(cx - w / 2, y, w, h, h); ctx.fill()
+    ctx.fillStyle = CREAM; ctx.fillText("globalio.app", cx, y + h / 2 + 3 * U)
+    ctx.globalAlpha = b
+    ctx.fillStyle = TEXT; ctx.font = `700 ${44 * U}px "Playfair Display", Georgia, serif`
+    ctx.fillText("Free. New games every month.", cx, cy + 578 * U + (1 - b) * 14 * U)
+    ctx.globalAlpha = easeOut(span(t, [T.outro + 1.7, T.outro + 2.3]))
+    ctx.fillStyle = TEXT; ctx.font = `600 ${34 * U}px Inter, system-ui, sans-serif`
+    ctx.fillText("Made by Sean Joudrie", cx, y + h + 50 * U)
+    ctx.globalAlpha = 1
+  }
+  // The clouds: in from beyond the frame to cover it, then out again.
+  for (const [ang, dist, size, shape] of VEIL) {
+    const d = t < T.outro ? lerp(3.1 + dist, dist, closing) : lerp(dist, 3.1 + dist, opening)
+    const sz = size * (t < T.outro ? lerp(1.9, 1.5, closing) : lerp(1.5, 1.9, opening))
+    if (t < T.outro + 2.2) cloud(W / 2 + Math.cos(ang) * d * R, H / 2 + Math.sin(ang) * d * R * (tall ? 1 : 0.8), sz * R * 0.75, shape, 1, shape % 2 === 0)
+  }
+  const white = t < T.outro ? easeIn(span(t, [T.close[0] + 0.7, T.close[1]])) : 1 - inOut(span(t, [T.outro, T.outro + 0.9]))
+  if (white > 0) { ctx.globalAlpha = white; ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }
+}
+
+// ───────── captions ─────────
+function caption(t) {
+  for (const [a, b, text, at] of CAPTIONS) {
+    if (t < a || t > b) continue
+    const e = easeOut(span(t, [a, a + 0.4])) * (1 - span(t, [b - 0.35, b]))
+    ctx.font = `800 ${70 * U}px "Playfair Display", Georgia, serif`
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"
+    const w = ctx.measureText(text).width + 110 * U, h = 132 * U
+    const x = W / 2 - w / 2, y = H * (at ?? (tall ? 0.76 : 0.82)) + (1 - easeOut(span(t, [a, a + 0.4]))) * 16 * U
+    ctx.globalAlpha = e
+    ctx.fillStyle = INK
+    ctx.beginPath(); ctx.roundRect(x - 5 * U, y - 5 * U, w + 10 * U, h + 10 * U, h); ctx.fill()
+    ctx.fillStyle = CREAM
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, h); ctx.fill()
+    ctx.fillStyle = TEXT
+    ctx.fillText(text, W / 2, y + h / 2 + 3 * U)
+    ctx.globalAlpha = 1
+  }
+}
+
+// ───────── a frame ─────────
+window.DURATION = (T.end - (SKIP[1] - SKIP[0])) / SPEED
+window.draw = time => {
+  const t = timeline(time)
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha = 1
+  if (t < T.clear[0]) drawLogoScene(t)
+  else if (t < T.land[0]) drawMap(t)
+  if (t >= T.lift[0] && t < T.games[0].at) drawCodex(t)
+  if (t >= T.games[0].at - 0.6) drawGames(t)
+  if (t > T.push[0] && t < T.part[1]) drawVeil(t)
+  const white = t < T.clear[0] ? easeIn(span(t, T.white)) : 1 - inOut(span(t, T.clear))
+  if (white > 0) { ctx.globalAlpha = white; ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }
+  if (t < T.outro) caption(t)
+  if (t >= T.close[0]) drawOutro(t)
+}
+window.ready = true
+if (q.has("t")) window.draw(+q.get("t"))
+else if (!q.has("still")) { const t0 = performance.now(); const tick = () => { window.draw(((performance.now() - t0) / 1000) % window.DURATION); requestAnimationFrame(tick) }; tick() }
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@ import { LineIcon, CrownIcon } from "./icons"
 import ProfileView, { CardTool, cardLink, fmt, playerData } from "./ProfileView"
 import YouProfile, { useProfileTick } from "./YouProfile"
 import AdBox from "./AdBox"
-import { AD_SLOTS, SUPPORTER_LIVE } from "../ads"
+import { AD_SLOTS, SUPPORTER_LIVE, KOFI_URL } from "../ads"
 import { FLAGS } from "../data/flags"
 import { achievementById } from "../data/achievements"
 import { groupsFor } from "../ui/registry"
@@ -352,6 +352,9 @@ export default function YouTab({ state, onNavigate, onSetName, onOpenPlayer }: {
         {SUPPORTER_LIVE && !state.premium && (
           <div style={card}><NavRow icon="heart" title={t("Support Globalio")} value={t("$2 one-time")} onClick={openSupporter} /></div>
         )}
+        <a href={KOFI_URL} target="_blank" rel="noopener noreferrer" className="pf-row" style={{ ...rowStyle, ...card }}>
+          <RowFace icon="heart" title={t("Support Globalio")} value="Ko-fi" end={<LineIcon name="chevronright" size={16} color={T.dim} />} />
+        </a>
         <a href={feedbackHref()} className="pf-row" style={{ ...rowStyle, ...card }}>
           <RowFace icon="mail" title={t("Send feedback or ideas")} end={<LineIcon name="chevronright" size={16} color={T.dim} />} />
         </a>
