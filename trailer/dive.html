@@ -35,12 +35,19 @@ const T = {
   dive2: [14.6, 18.2],     // to the state
   towns: [16.9, 19.6],     // its towns fill in
   dive3: [19.9, 23.2],     // down to the streets
-  end: 24.6,
+  lift: [23.3, 24.5],      // the last town's flag lifts off the map…
+  land: [24.5, 25.5],      // …and lands as a row of the Codex
+  stream: [25.9, 29.6],    // the Codex scrolls through its sections
+  open: [30.1, 30.8],      // a row opens
+  family: 31.4,            // its flag turns into its relatives, one every STEP
+  end: 35.8,
 }
+const STEP = 0.8
 const CAPTIONS = [
   [7.4, 10.2, "Every country."],
   [13.3, 15.6, "Then deeper."],
   [19.2, 22.4, "And deeper."],
+  [32.4, 35.4, "Know every one.", 0.79], // in the open row's panel, under its fact
 ]
 
 // ───────── helpers ─────────
@@ -268,15 +275,196 @@ function drawVeil(t) {
     cloud(W / 2 + Math.cos(ang) * d * R, H / 2 + Math.sin(ang) * d * R * (tall ? 1 : 0.8), s * R * 0.75, shape, 1, shape % 2 === 0)
   }
 }
+
+// ───────── the Codex (the app's own rows: src/components/CodexParts.tsx, colours from src/ui/tokens.ts) ─────────
+const BG = "#FBF4E4", SURF = "#FCF6E7", LINE = "#DDCEAF", TXT = "#1F3A3C", MUTED = "#5F726D", DIM = "#7A6C56", ACCENT = "#5C8CA8"
+const codex = await (await fetch("./.cache/codex.json")).json()
+const CW = tall ? W : Math.min(W, H * 0.8), S = CW / 390, X0 = (W - CW) / 2, PAD = 16 * S
+const RH = 51 * S, SH = 44 * S, HEAD = 104 * S, PANEL = 400 * S
+const sans = (px, weight = 600) => `${weight} ${px * S}px Inter, system-ui, sans-serif`
+
+// The Nordic cross family, drawn (not images) so one can turn into the next: proportions and colours from each flag's law.
+// [width, height, cross from the hoist, cross width, inner cross width, cross from the top, field, cross, inner cross]
+const NORDIC = [
+  [37, 28, 12, 4, 0, 12, [200, 16, 46], [255, 255, 255], [255, 255, 255]],   // Denmark
+  [22, 16, 6, 4, 2, 6, [186, 12, 47], [255, 255, 255], [0, 32, 91]],          // Norway
+  [25, 18, 7, 4, 2, 7, [2, 82, 156], [255, 255, 255], [220, 30, 53]],         // Iceland
+  [16, 10, 5, 2, 0, 4, [0, 106, 167], [254, 204, 2], [254, 204, 2]],          // Sweden
+  [18, 11, 5, 3, 0, 4, [255, 255, 255], [0, 47, 108], [0, 47, 108]],          // Finland
+].map(([w, h, l, c, i, tp, f, o, n]) => ({ a: w / h, l: l / w, cw: c / w, iw: i / w, t: tp / h, ch: c / h, ih: i / h, f, o, n }))
+const mix = (a, b, e) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => lerp(v, b[k][i], e)) : lerp(a[k], b[k], e); return o }
+const rgb = c => `rgb(${c.map(Math.round).join(",")})`
+/** A Nordic cross flag, `h` tall, centred on x, y. */
+function nordic(f, x, y, h) {
+  const w = h * f.a, x0 = x - w / 2, y0 = y - h / 2
+  ctx.fillStyle = rgb(f.f); ctx.fillRect(x0, y0, w, h)
+  ctx.fillStyle = rgb(f.o); ctx.fillRect(x0 + f.l * w, y0, f.cw * w, h); ctx.fillRect(x0, y0 + f.t * h, w, f.ch * h)
+  if (f.iw > 0.001) {
+    ctx.fillStyle = rgb(f.n)
+    ctx.fillRect(x0 + (f.l + (f.cw - f.iw) / 2) * w, y0, f.iw * w, h); ctx.fillRect(x0, y0 + (f.t + (f.ch - f.ih) / 2) * h, w, f.ih * h)
+  }
+  return [x0, y0, w, h]
+}
+/** Where the family is at t: the flag drawn, and which two names it is between. */
+function familyAt(t) {
+  const k = clamp((t - T.family) / STEP, 0, NORDIC.length - 1), i = Math.min(NORDIC.length - 2, Math.floor(k))
+  const e = inOut(clamp((k - i) / 0.55)) // the change takes 55% of a step; the rest it holds
+  return { flag: mix(NORDIC[i], NORDIC[i + 1], e), from: i, to: i + 1, e }
+}
+
+// The list: the towns round the one that landed, then a few rows of each section, ending at the countries.
+const near = data.towns.filter(a => a.f && a !== HUB).sort((p, q) => Math.hypot(p.c[0] - HUB.c[0], p.c[1] - HUB.c[1]) - Math.hypot(q.c[0] - HUB.c[0], q.c[1] - HUB.c[1])).slice(0, 8)
+const townRow = a => ({ type: "row", title: a.n, sub: `${division.n}, ${country.n}`, img: images.get(a.f) })
+const items = [{ type: "section", label: "Counties & towns", count: data.towns.filter(a => a.f).length }, ...near.slice(0, 4).map(townRow), { ...townRow(HUB), hero: true }, ...near.slice(4).map(townRow)]
+for (const sec of codex.sections) {
+  items.push({ type: "section", label: sec.label, count: sec.count })
+  for (const r of sec.rows) {
+    const img = await load("../public" + r.url)
+    // An SVG that embeds another file can't be recorded (it taints the canvas): leave that row out.
+    try { const c = new OffscreenCanvas(2, 2), x = c.getContext("2d"); x.drawImage(img, 0, 0, 2, 2); x.getImageData(0, 0, 1, 1) } catch { console.warn("left out (unrecordable flag):", r.title); continue }
+    items.push({ type: "row", title: r.title, sub: r.sub, fact: r.fact, img, family: sec.label === "Countries" && r.title === codex.family[0].title })
+  }
+}
+{ let y = 0; for (const it of items) { it.y = y; y += it.type === "section" ? SH : RH } }
+const heroRow = items.find(i => i.hero), famRow = items.find(i => i.family)
+const HERO_Y = H * 0.44, FAM_Y = HEAD + SH + RH * 1.2
+const scrollAt = t => lerp(heroRow.y - HERO_Y, famRow.y - FAM_Y, inOut(span(t, T.stream)))
+
+function contain(img, x, y, w, h) {
+  const a = img.width / img.height, iw = Math.min(w, h * a), ih = iw / a
+  ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih)
+}
+function tile(x, y) { // a row's bullet: the Codex's 46×30 tile
+  ctx.fillStyle = SURF; ctx.strokeStyle = LINE; ctx.lineWidth = S
+  ctx.beginPath(); ctx.roundRect(x, y, 46 * S, 30 * S, 5 * S); ctx.fill(); ctx.stroke()
+}
+function chevron(x, y, turn, colour) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(turn * Math.PI)
+  ctx.strokeStyle = colour; ctx.lineWidth = 1.6 * S; ctx.lineCap = "round"; ctx.lineJoin = "round"
+  ctx.beginPath(); ctx.moveTo(-4.5 * S, -2.2 * S); ctx.lineTo(0, 2.2 * S); ctx.lineTo(4.5 * S, -2.2 * S); ctx.stroke()
+  ctx.restore()
+}
+function wrap(text, width, max) {
+  const out = []; let line = ""
+  for (const word of text.split(" ")) {
+    if (ctx.measureText(line + " " + word).width > width && line) { out.push(line); line = word } else line = line ? line + " " + word : word
+  }
+  out.push(line)
+  return out.length > max ? [...out.slice(0, max - 1), out[max - 1].replace(/[\s,;.]*$/, "") + "…"] : out
+}
+
+function drawCodex(t) {
+  const lift = inOut(span(t, T.lift)), land = inOut(span(t, T.land)), open = inOut(span(t, T.open))
+  // The map gives way to the Codex's paper.
+  ctx.globalAlpha = lift; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1
+
+  const scroll = scrollAt(t), fam = t >= T.family - 0.01 ? familyAt(t) : null
+  const heroIdx = items.indexOf(heroRow)
+  ctx.save()
+  ctx.beginPath(); ctx.rect(X0, HEAD, CW, H - HEAD); ctx.clip()
+  items.forEach((it, i) => {
+    let y = it.y - scroll + (it.y > famRow.y ? PANEL * open : 0)
+    if (y > H || y < HEAD - RH - (it === famRow ? PANEL : 0)) return
+    // The rows come in round the one that landed, nearest first.
+    const a = it.hero ? land : easeOut(span(t, [T.land[0] + 0.35 + 0.07 * Math.abs(i - heroIdx), T.land[0] + 0.75 + 0.07 * Math.abs(i - heroIdx)]))
+    if (a <= 0) return
+    y += (1 - a) * 14 * S * Math.sign(i - heroIdx)
+    ctx.globalAlpha = a
+    if (it.type === "section") {
+      ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"
+      ctx.font = sans(11.5, 700); ctx.fillStyle = TXT
+      ctx.letterSpacing = `${0.9 * S}px`
+      const label = it.label.toUpperCase(); ctx.fillText(label, X0 + PAD, y + SH - 11 * S)
+      const lw = ctx.measureText(label).width
+      ctx.letterSpacing = "0px"
+      ctx.font = sans(11.5, 500); ctx.fillStyle = DIM
+      ctx.fillText(it.count.toLocaleString("en-US"), X0 + PAD + lw + 8 * S, y + SH - 11 * S)
+      chevron(X0 + CW - PAD - 8 * S, y + SH - 15 * S, 1, ACCENT)
+      ctx.fillStyle = LINE; ctx.fillRect(X0 + PAD, y + SH - S, CW - 2 * PAD, S)
+    } else {
+      const isFam = it === famRow
+      if (isFam && open > 0) { ctx.globalAlpha = a * open * 0.09; ctx.fillStyle = ACCENT; ctx.beginPath(); ctx.roundRect(X0 + PAD - 6 * S, y, CW - 2 * PAD + 12 * S, RH, 8 * S); ctx.fill(); ctx.globalAlpha = a }
+      const tx = X0 + PAD, ty = y + (RH - 30 * S) / 2
+      if (!(it.hero && land < 1)) {
+        tile(tx, ty)
+        if (isFam && fam) { ctx.save(); ctx.beginPath(); ctx.roundRect(tx, ty, 46 * S, 30 * S, 5 * S); ctx.clip(); nordic(fam.flag, tx + 23 * S, ty + 15 * S, Math.min(30 * S, (46 * S) / fam.flag.a)); ctx.restore() }
+        else if (it.img) contain(it.img, tx + S, ty + S, 44 * S, 28 * S)
+      }
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"
+      const name = (title, alpha) => { ctx.globalAlpha = a * alpha; ctx.font = sans(14, 600); ctx.fillStyle = TXT; ctx.fillText(title, tx + 58 * S, y + (it.sub ? 23 : 30) * S) }
+      if (isFam && fam) { name(codex.family[fam.from].title, 1 - fam.e); name(codex.family[fam.to].title, fam.e) } else name(it.title, 1)
+      ctx.globalAlpha = a
+      if (it.sub) { ctx.font = sans(11, 400); ctx.fillStyle = MUTED; ctx.fillText(it.sub, tx + 58 * S, y + 39 * S) }
+      chevron(X0 + CW - PAD - 8 * S, y + RH / 2, isFam ? open : 0, ACCENT)
+      ctx.fillStyle = LINE; ctx.globalAlpha = a * 0.55; ctx.fillRect(X0 + PAD - 6 * S, y + RH - S, CW - 2 * PAD + 12 * S, S)
+      // The open row: its flag large, and a fact.
+      if (isFam && open > 0) {
+        ctx.save()
+        ctx.beginPath(); ctx.rect(X0, y + RH, CW, PANEL * open); ctx.clip()
+        ctx.globalAlpha = a * open
+        const fh = 180 * S, cy = y + RH + 18 * S + fh / 2
+        const f = fam ? fam.flag : NORDIC[0]
+        ctx.shadowColor = "rgba(60,40,15,0.22)"; ctx.shadowBlur = 18 * S; ctx.shadowOffsetY = 5 * S
+        const [fx, fy, fw] = nordic(f, W / 2, cy, fh)
+        ctx.shadowColor = "transparent"
+        ctx.strokeStyle = LINE; ctx.lineWidth = S; ctx.strokeRect(fx, fy, fw, fh)
+        ctx.font = sans(13, 400); ctx.fillStyle = TXT; ctx.textAlign = "center"
+        const fact = (text, alpha) => { ctx.globalAlpha = a * open * alpha; wrap(text, CW - 2 * PAD - 24 * S, 2).forEach((l, k) => ctx.fillText(l, W / 2, cy + fh / 2 + 34 * S + k * 19 * S)) }
+        if (fam) { fact(codex.family[fam.from].fact, 1 - fam.e); fact(codex.family[fam.to].fact, fam.e) } else fact(it.fact, 1)
+        ctx.restore()
+      }
+    }
+    ctx.globalAlpha = 1
+  })
+  ctx.restore()
+
+  // The Codex's header, over the list.
+  const head = easeOut(span(t, [T.land[0] + 0.2, T.land[1]]))
+  if (head > 0) {
+    ctx.globalAlpha = head
+    ctx.fillStyle = BG; ctx.fillRect(X0, 0, CW, HEAD)
+    ctx.fillStyle = LINE; ctx.fillRect(X0, HEAD - S, CW, S)
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"
+    ctx.fillStyle = TXT; ctx.font = `800 ${30 * S}px "Playfair Display", Georgia, serif`
+    ctx.fillText("Codex", X0 + PAD, HEAD - 22 * S)
+    ctx.textAlign = "right"; ctx.font = sans(13, 600); ctx.fillStyle = MUTED
+    ctx.fillText(`${codex.total.toLocaleString("en-US")} flags`, X0 + CW - PAD, HEAD - 24 * S)
+    ctx.globalAlpha = 1
+  }
+
+  // A tap on the row that opens.
+  const tap = span(t, [T.open[0] - 0.3, T.open[0] + 0.25])
+  if (tap > 0 && tap < 1) {
+    ctx.globalAlpha = 0.28 * (1 - tap); ctx.fillStyle = TXT
+    ctx.beginPath(); ctx.arc(W / 2, FAM_Y + RH / 2, (10 + 26 * easeOut(tap)) * S, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1
+  }
+
+  // The flag in flight: off the map where it was glued, up to the middle, down into its row's tile.
+  if (land < 1) {
+    const cam = camera(t), im = images.get(HUB.f), [gx, gy, gw, gh] = HUB.rects[0]
+    const from = [W / 2 + (gx - cam.x) * cam.s, H / 2 + (gy - cam.y) * cam.s, gw * cam.s, gh * cam.s]
+    const a = im.width / im.height, bw = CW * 0.64, big = [W / 2 - bw / 2, H * 0.42 - bw / a / 2, bw, bw / a]
+    const th = Math.min(28 * S, (44 * S) / a), tw = th * a
+    const small = [X0 + PAD + 23 * S - tw / 2, HERO_Y + RH / 2 - th / 2, tw, th]
+    const r = big.map((v, k) => land > 0 ? lerp(v, small[k], land) : lerp(from[k], v, lift))
+    ctx.globalAlpha = easeOut(span(t, [T.lift[0], T.lift[0] + 0.45]))
+    ctx.shadowColor = "rgba(60,40,15,0.3)"; ctx.shadowBlur = 30 * S * (1 - land); ctx.shadowOffsetY = 10 * S * (1 - land)
+    ctx.drawImage(im, ...r)
+    ctx.shadowColor = "transparent"
+    ctx.strokeStyle = LINE; ctx.lineWidth = S; ctx.strokeRect(...r)
+    ctx.globalAlpha = 1
+  }
+}
+
 // ───────── captions ─────────
 function caption(t) {
-  for (const [a, b, text] of CAPTIONS) {
+  for (const [a, b, text, at] of CAPTIONS) {
     if (t < a || t > b) continue
     const e = easeOut(span(t, [a, a + 0.4])) * (1 - span(t, [b - 0.35, b]))
     ctx.font = `800 ${70 * U}px "Playfair Display", Georgia, serif`
     ctx.textAlign = "center"; ctx.textBaseline = "middle"
     const w = ctx.measureText(text).width + 110 * U, h = 132 * U
-    const x = W / 2 - w / 2, y = H * (tall ? 0.76 : 0.82) + (1 - easeOut(span(t, [a, a + 0.4]))) * 16 * U
+    const x = W / 2 - w / 2, y = H * (at ?? (tall ? 0.76 : 0.82)) + (1 - easeOut(span(t, [a, a + 0.4]))) * 16 * U
     ctx.globalAlpha = e
     ctx.fillStyle = INK
     ctx.beginPath(); ctx.roundRect(x - 5 * U, y - 5 * U, w + 10 * U, h + 10 * U, h); ctx.fill()
@@ -296,7 +484,8 @@ window.draw = time => {
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
   if (t < T.clear[0]) drawLogoScene(t)
-  else drawMap(t)
+  else if (t < T.land[0]) drawMap(t)
+  if (t >= T.lift[0]) drawCodex(t)
   if (t > T.push[0] && t < T.part[1]) drawVeil(t)
   const white = t < T.clear[0] ? easeIn(span(t, T.white)) : 1 - inOut(span(t, T.clear))
   if (white > 0) { ctx.globalAlpha = white; ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }

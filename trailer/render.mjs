@@ -35,6 +35,7 @@ const port = server.address().port
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })
 page.on("pageerror", e => console.error("page error:", e.message))
+page.on("console", m => { if (m.type() === "warning") console.log(m.text()) })
 await page.goto(`http://localhost:${port}/trailer/dive.html?w=${W}&h=${H}&still`)
 await page.waitForFunction("window.ready === true", null, { timeout: 180000 })
 const duration = await page.evaluate("window.DURATION")
