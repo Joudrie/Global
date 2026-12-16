@@ -46,10 +46,11 @@ const T = {
     // Real or Bot, The Peel and Gacha are Sean's own phone recordings, cropped to the app (no status or Safari bar):
     //   ffmpeg -i rec.mov -vf "fps=60,crop=1206:2144:0:196,scale=1080:1920:flags=lanczos" -q:v 2 -start_number 0 .cache/clips/<clip>/%04d.jpg
     // Daily Dig is capture.mjs's. (Running capture.mjs for one of the three replaces the phone footage.)
-    { clip: "realorbot", at: 35.9, from: 15, rate: 1.2, cut: "stripes" },
-    { clip: "thepeel", at: 40.4, from: 10, rate: 1.1, cut: "disc" },
-    { clip: "dailydig", at: 44.4, from: 14, rate: 1.15, cut: "bands" },
-    { clip: "gacha", at: 48.0, from: 0, rate: 1.2, cut: "disc" },
+    // `to`: the frame where the cut to the next shot starts (no frame after the moment has landed); `at` is worked out below.
+    { clip: "realorbot", from: 15, to: 190, rate: 1.2, cut: "stripes", say: "Spot the fake!", y: 0.885 },   // until Greece is up
+    { clip: "thepeel", from: 40, to: 124, rate: 1.0, cut: "disc", say: "Scratch to reveal!", y: 0.66 },       // until 34% is scratched
+    { clip: "dailydig", from: 92, to: 200, rate: 1.0, cut: "bands", say: "Dig deeper!", y: 0.5 },             // from the first frame of drilling
+    { clip: "gacha", from: 15, to: 235, rate: 1.25, cut: "disc", say: "Collect flags!", y: 0.115 },
   ],
   burst: 52.4,             // four more, quartered by a cross
   studio: 55.5,            // Flag Studio: a flag built step by step (Sean's recording, cropped to the flag)
@@ -61,15 +62,36 @@ const T = {
 }
 const STEP = 0.8
 const CAPTIONS = [
-  [7.4, 10.2, "Every country."],
-  [13.3, 15.6, "Then deeper."],
-  [19.2, 22.4, "And deeper."],
-  [32.4, 35.3, "Know every one.", 0.79], // in the open row's panel, under its fact
-  [36.4, 38.9, "Play them.", 0.885],
-  [53.5, 55.2, "58 games.", 0.468],
-  [56.1, 62.7, "Make your own.", 0.69],
-  [64.0, 72.4, "Print them.", 0.052],
+  // Each one names what has just come into view.
+  [6.9, 9.9, "Every country on Earth."],
+  [11.9, 14.7, "Every state."],          // as Brazil's states fade in
+  [17.0, 20.0, "Even the towns!"],       // as São Paulo's towns fade in
+  [32.4, 35.3, "Know every flag!", 0.79], // in the open row's panel, under its fact
 ]
+// The whole piece runs this much faster than its timeline, and the logo's still opening is cut to a beat.
+const SPEED = 1.2
+const SKIP = [0.25, 2.3]
+const timeline = time => { const t = time * SPEED; return t > SKIP[0] ? t + SKIP[1] - SKIP[0] : t }
+const CUT = 0.34 // half a cut: the cover closes for this long, then opens
+// The games follow one another with no gap; everything after them moves up to match.
+{
+  let at = 35.9
+  for (const g of T.games) {
+    g.at = at
+    at += ((g.to - g.from) / (60 * g.rate)) * SPEED + CUT
+    CAPTIONS.push([g.at + 0.3, at - 0.25, g.say, g.y])
+  }
+  T.burst = at
+  T.studio = at + 2.7
+  T.posters = T.studio + 7.3
+  T.wall = T.posters + 8.6
+  T.close = [T.wall + 1.5, T.wall + 2.6]
+  T.outro = T.close[1]
+  T.end = T.outro + 4.6
+  CAPTIONS.push([T.burst + 1.0, T.studio - 0.3, "58 games. All free!", 0.468],
+    [T.studio + 0.6, T.posters - 0.4, "Design your own flag!", 0.69],
+    [T.posters + 0.8, T.wall - 0.2, "Turn them into posters!", 0.052])
+}
 
 // ───────── helpers ─────────
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -481,7 +503,9 @@ function drawCodex(t) {
 // ───────── the games: frames filmed from the real app (trailer/capture.mjs → .cache/clips/<clip>/0000.jpg…) ─────────
 const BURST = ["flagle", "tierlist", "borderchain", "flagfusion"] // one still each (frame 5)
 const frames = new Map() // "clip/n" → image
-const studioFrame = t => (Math.max(0, t - T.studio - 0.3) / SPEED) * 60 * 2.45
+// Flag Studio's recording: the flag as it started, three shuffles of its colors, then straight to the scheme that gets built on
+// (the recording has a dozen more shuffles in between: too much flashing).
+const studioFrame = t => { const n = (Math.max(0, t - T.studio - 0.35) / SPEED) * 60 * 1.7; return n < 94 ? n : n + 326 }
 const LAST = { realorbot: 483, thepeel: 266, dailydig: 335, gacha: 295, studio: 890 } // gacha: a notification arrives after frame 300
 const frameKey = (clip, n) => `${clip}/${String(Math.max(0, Math.min(LAST[clip] ?? 8, Math.round(n)))).padStart(4, "0")}`
 /** The frame of its clip a game shows at t: 60 a second of the video (not of the timeline, which SPEED runs faster), times its rate. */
@@ -499,11 +523,10 @@ function clipsAt(t) {
 }
 /** Loads what a frame needs (the recorder awaits this before draw). */
 window.prepare = async time => {
-  const need = clipsAt(time * SPEED)
+  const need = clipsAt(timeline(time))
   await Promise.all(need.filter(k => !frames.has(k)).map(async k => { const im = await load(`./.cache/clips/${k}.jpg`); if (im) await im.decode().catch(() => {}); frames.set(k, im) }))
   for (const k of frames.keys()) if (!need.includes(k) && frames.size > 24) frames.delete(k)
 }
-const CUT = 0.34 // half a cut: the cover closes for this long, then opens
 // The app's phone screen in the frame: all of a tall frame; in a wide one, a phone in the middle.
 const PHONE = tall ? [0, 0, W, H] : [(W - H * 0.9 * 9 / 16) / 2, H * 0.05, H * 0.9 * 9 / 16, H * 0.9]
 function screen(key) {
@@ -649,7 +672,7 @@ function drawOutro(t) {
     const a = easeOut(span(t, [T.outro + 0.9, T.outro + 1.5])), b = easeOut(span(t, [T.outro + 1.3, T.outro + 1.9]))
     ctx.textAlign = "center"; ctx.textBaseline = "middle"
     ctx.font = `800 ${64 * U}px "Playfair Display", Georgia, serif`
-    const w = ctx.measureText("globalio.app").width + 120 * U, h = 124 * U, y = cy + 640 * U + (1 - a) * 16 * U
+    const w = ctx.measureText("globalio.app").width + 120 * U, h = 124 * U, y = cy + 622 * U + (1 - a) * 16 * U
     ctx.globalAlpha = a
     ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(cx - w / 2 - 5 * U, y - 5 * U, w + 10 * U, h + 10 * U, h); ctx.fill()
     ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(cx - w / 2, y, w, h, h); ctx.fill()
@@ -657,6 +680,9 @@ function drawOutro(t) {
     ctx.globalAlpha = b
     ctx.fillStyle = TEXT; ctx.font = `700 ${44 * U}px "Playfair Display", Georgia, serif`
     ctx.fillText("Free. New games every month.", cx, cy + 578 * U + (1 - b) * 14 * U)
+    ctx.globalAlpha = easeOut(span(t, [T.outro + 1.7, T.outro + 2.3]))
+    ctx.fillStyle = TEXT; ctx.font = `600 ${34 * U}px Inter, system-ui, sans-serif`
+    ctx.fillText("Made by Sean Joudrie", cx, y + h + 50 * U)
     ctx.globalAlpha = 1
   }
   // The clouds: in from beyond the frame to cover it, then out again.
@@ -690,10 +716,9 @@ function caption(t) {
 }
 
 // ───────── a frame ─────────
-const SPEED = 1.13 // the whole piece, a little faster than its timeline
-window.DURATION = T.end / SPEED
+window.DURATION = (T.end - (SKIP[1] - SKIP[0])) / SPEED
 window.draw = time => {
-  const t = time * SPEED
+  const t = timeline(time)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
   if (t < T.clear[0]) drawLogoScene(t)
