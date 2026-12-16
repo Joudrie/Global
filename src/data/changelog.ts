@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-15",
+    title: "Codex: subdivisions always show their squares",
+    items: [
+      "In a country's Codex entry, Subdivisions is the same grid of squares everywhere. Regions without a flag keep their square, marked \"No flag\", in place of a plain list of names.",
+    ],
+  },
+  {
+    date: "2026-12-15",
     title: "A cleaner Today screen",
     items: [
       "Today fits more on one screen: a shorter carousel, Flag Map with its own banner and a turning globe, and Flag Gacha and Daily Dig right below.",
