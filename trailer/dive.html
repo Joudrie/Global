@@ -29,7 +29,7 @@ const T = {
   push: [3.4, 5.1],        // into the clouds
   white: [4.55, 5.05],     // the screen whitens…
   clear: [5.5, 6.7],       // …and clears
-  part: [5.5, 7.6],        // the clouds part, and leave the frame
+  part: [5.5, 8.1],        // the clouds part, and slide right out of the frame
   dive1: [9.6, 13.2],      // to the country
   states: [11.7, 13.5],    // its states fill in
   dive2: [14.6, 18.2],     // to the state
@@ -261,9 +261,10 @@ function drawVeil(t) {
   const opening = inOut(span(t, T.part))
   const R = Math.hypot(W, H) / 2
   for (const [ang, dist, size, shape] of VEIL) {
-    // Closing: from outside the frame to a ring round the middle. Opening: out past the edges, growing as they pass.
-    const d = t < T.clear[0] ? lerp(1.5, dist, closing) : lerp(dist, 1.75 + dist, opening)
-    const s = size * (t < T.clear[0] ? lerp(0.9, 1.5, closing) : lerp(1.5, 2.6, opening))
+    // Closing: from outside the frame to a ring round the middle. Opening: outwards until every one is wholly
+    // past the edge (3.1 frame radii out: the largest is about 1.7 across from its middle), growing as it passes.
+    const d = t < T.clear[0] ? lerp(1.5, dist, closing) : lerp(dist, 3.1 + dist, opening)
+    const s = size * (t < T.clear[0] ? lerp(0.9, 1.5, closing) : lerp(1.5, 1.9, opening))
     cloud(W / 2 + Math.cos(ang) * d * R, H / 2 + Math.sin(ang) * d * R * (tall ? 1 : 0.8), s * R * 0.75, shape, 1, shape % 2 === 0)
   }
 }
