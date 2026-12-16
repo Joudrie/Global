@@ -8,6 +8,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-16",
+    title: "Support Globalio",
+    items: [
+      "Globalio is free and stays free. If you'd like to help keep it running, there's now a Support Globalio link (Ko-fi) on the You tab and in Settings.",
+    ],
+  },
+  {
     date: "2026-12-15",
     title: "Poster Maker: edit right on the poster",
     items: [

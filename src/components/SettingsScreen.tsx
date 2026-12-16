@@ -4,7 +4,7 @@ import { T, ACCENT, tint, ink, over } from "../ui/tokens"
 import { ScreenHeader } from "./ui"
 import { LineIcon, HeartIcon } from "./icons"
 import { openSupporter } from "../utils/supporterNav"
-import { SUPPORTER_LIVE } from "../ads"
+import { SUPPORTER_LIVE, KOFI_URL } from "../ads"
 import { loadState, saveState, setPremium, isSupporter, replayWelcome } from "../utils/storage"
 import { exportProgress } from "../utils/backup"
 import RestoreBackup from "./RestoreBackup"
@@ -168,6 +168,13 @@ export default function SettingsScreen({ onBack, onFlagCheck, onPatchNotes }: Pr
           style={{ background: tint(T.gold, 0.12), border: `1px solid ${tint(T.gold, 0.4)}`, color: T.gold }}>
           <span className="inline-flex items-center justify-center gap-2"><HeartIcon size={15} color={T.gold} strokeWidth={1.7} /> {t("Support Globalio")}</span>
         </button>}
+
+        {/* Tips on Ko-fi: a link out */}
+        <a href={KOFI_URL} target="_blank" rel="noopener noreferrer"
+          className="w-full mt-2 py-3 rounded-xl text-sm font-semibold transition-all active:scale-95 block text-center"
+          style={{ background: tint(T.gold, 0.12), border: `1px solid ${tint(T.gold, 0.4)}`, color: T.gold }}>
+          <span className="inline-flex items-center justify-center gap-2"><HeartIcon size={15} color={T.gold} strokeWidth={1.7} /> {t("Support Globalio")} · Ko-fi</span>
+        </a>
 
         {/* Account (when accounts are on) */}
         {accounts && (
