@@ -11,7 +11,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-16",
     title: "Support Globalio",
     items: [
-      "Globalio is free and stays free. If you'd like to help keep it running, there's now a Support Globalio link (Ko-fi) on the You tab, in Settings, at the bottom of Today and on the About page.",
+      "Globalio is free and stays free. If you'd like to help keep it running, there's now a Support Globalio link (Ko-fi) on the You tab, in Settings, at the bottom of Today, in Today's carousel and on the About page. Flag of the Day now shows the country's enamel pin.",
     ],
   },
   {
