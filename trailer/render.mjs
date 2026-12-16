@@ -2,7 +2,7 @@
 //   node trailer/render.mjs                      → trailer/out/dive-1080x1920.mp4
 //   node trailer/render.mjs --w 1920 --h 1080    the wide cut
 //   node trailer/render.mjs --stills 2,6,12      PNGs of those seconds (no video)
-//   --fps 30 (default)  --scale 0.5 (a quick half-size preview)  --from 9 --to 14 (part of it)
+//   --fps 60 (default)  --scale 0.5 (a quick half-size preview)  --from 9 --to 14 (part of it)
 import { createServer } from "node:http"
 import { readFile, mkdir, writeFile } from "node:fs/promises"
 import { spawn } from "node:child_process"
@@ -17,7 +17,7 @@ try { ({ chromium } = require("playwright")) } catch { ({ chromium } = require(j
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i < 0 ? d : process.argv[i + 1] }
 const scale = +arg("scale", 1)
-const W = Math.round(+arg("w", 1080) * scale), H = Math.round(+arg("h", 1920) * scale), FPS = +arg("fps", 30)
+const W = Math.round(+arg("w", 1080) * scale), H = Math.round(+arg("h", 1920) * scale), FPS = +arg("fps", 60)
 const root = fileURLToPath(new URL("..", import.meta.url))
 const out = join(root, "trailer/out")
 await mkdir(out, { recursive: true })
@@ -49,7 +49,7 @@ if (stills) {
   const from = +arg("from", 0), to = +arg("to", duration)
   const file = join(out, arg("name", `dive-${W}x${H}`) + ".mp4")
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
-    "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", file], { stdio: ["pipe", "inherit", "inherit"] })
+    "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart", file], { stdio: ["pipe", "inherit", "inherit"] })
   const n = Math.round((to - from) * FPS)
   for (let i = 0; i < n; i++) {
     const buf = Buffer.from(await frame(from + i / FPS, "image/jpeg"), "base64")

@@ -42,13 +42,14 @@ const T = {
   family: 31.4,            // its flag turns into its relatives, one every STEP
   // The games: clips of the real app (trailer/capture.mjs), each from `at` to the next one's.
   games: [
-    { clip: "realorbot", at: 35.9, from: 8, cut: "stripes" },
-    { clip: "thepeel", at: 39.0, from: 6, cut: "disc" },
-    { clip: "dailydig", at: 42.4, from: 6, cut: "bands" },
-    { clip: "gacha", at: 47.3, from: 16, cut: "disc", fast: [36, 80, 3] }, // its second of charging-up light, at three times the speed,
+    // clip, when it starts, its first frame (60 a second), how fast it plays, the cut into it
+    { clip: "realorbot", at: 35.9, from: 20, rate: 1.25, cut: "stripes" },
+    { clip: "thepeel", at: 40.4, from: 16, rate: 1.15, cut: "disc" },
+    { clip: "dailydig", at: 44.4, from: 14, rate: 1.15, cut: "bands" },
+    { clip: "gacha", at: 48.0, from: 30, rate: 1.2, cut: "disc" },
   ],
-  burst: 51.2,             // four more, quartered by a cross
-  end: 54.2,
+  burst: 52.1,             // four more, quartered by a cross
+  end: 55.2,
 }
 const STEP = 0.8
 const CAPTIONS = [
@@ -56,8 +57,8 @@ const CAPTIONS = [
   [13.3, 15.6, "Then deeper."],
   [19.2, 22.4, "And deeper."],
   [32.4, 35.3, "Know every one.", 0.79], // in the open row's panel, under its fact
-  [36.4, 38.6, "Play them.", 0.885],
-  [52.3, 54.2, "58 games.", 0.468],
+  [36.4, 38.9, "Play them.", 0.885],
+  [53.2, 55.2, "58 games.", 0.468],
 ]
 
 // ───────── helpers ─────────
@@ -470,14 +471,10 @@ function drawCodex(t) {
 // ───────── the games: frames filmed from the real app (trailer/capture.mjs → .cache/clips/<clip>/0000.jpg…) ─────────
 const BURST = ["flagle", "tierlist", "borderchain", "flagfusion"] // one still each (frame 5)
 const frames = new Map() // "clip/n" → image
-const LAST = { realorbot: 125, thepeel: 131, dailydig: 167, gacha: 179 }
+const LAST = { realorbot: 323, thepeel: 263, dailydig: 335, gacha: 299 }
 const frameKey = (clip, n) => `${clip}/${String(Math.max(0, Math.min(LAST[clip] ?? 8, Math.round(n)))).padStart(4, "0")}`
-/** The frame of its clip a game shows at t: 30 a second from `from`, but through `fast` ([first, last, rate]) at `rate` times the speed. */
-function frameOf(g, t) {
-  let n = g.from + (t - g.at) * 30
-  if (g.fast) { const [a, b, rate] = g.fast; if (n > a) n = n < a + (b - a) / rate ? a + (n - a) * rate : n + (b - a) * (1 - 1 / rate) }
-  return n
-}
+/** The frame of its clip a game shows at t: 60 a second of the video (not of the timeline, which SPEED runs faster), times its rate. */
+const frameOf = (g, t) => g.from + ((t - g.at) / SPEED) * 60 * (g.rate ?? 1)
 /** The clip frames a moment shows: the game playing, and during a cut the one before it too. */
 function clipsAt(t) {
   const out = []
