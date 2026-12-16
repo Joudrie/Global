@@ -73,14 +73,16 @@ const SPEED = 1.2
 const SKIP = [0.25, 2.3]
 const timeline = time => { const t = time * SPEED; return t > SKIP[0] ? t + SKIP[1] - SKIP[0] : t }
 const CUT = 0.34 // half a cut: the cover closes for this long, then opens
+// The red disc takes its time (Sean: at the faster speed it hit you in the face).
+const half = g => (g?.cut === "disc" ? 0.52 : CUT)
 // The games follow one another with no gap; everything after them moves up to match.
 {
   let at = 35.9
-  for (const g of T.games) {
+  T.games.forEach((g, i) => {
     g.at = at
-    at += ((g.to - g.from) / (60 * g.rate)) * SPEED + CUT
+    at += ((g.to - g.from) / (60 * g.rate)) * SPEED + half(T.games[i + 1])
     CAPTIONS.push([g.at + 0.3, at - 0.25, g.say, g.y])
-  }
+  })
   T.burst = at
   T.studio = at + 2.7
   T.posters = T.studio + 7.3
@@ -515,7 +517,7 @@ function clipsAt(t) {
   const out = []
   T.games.forEach((g, i) => {
     const next = T.games[i + 1]?.at ?? T.burst
-    if (t >= g.at - CUT && t < next + CUT) out.push(frameKey(g.clip, frameOf(g, Math.max(g.at, Math.min(next, t)))))
+    if (t >= g.at - 0.6 && t < next + 0.6) out.push(frameKey(g.clip, frameOf(g, Math.max(g.at, Math.min(next, t)))))
   })
   if (t >= T.burst - CUT && t < T.studio + CUT) for (const c of BURST) out.push(frameKey(c, 5))
   if (t >= T.studio - CUT && t < T.posters + 1) out.push(frameKey("studio", studioFrame(t)))
@@ -569,7 +571,7 @@ function drawGames(t) {
   if (t >= T.studio) drawStudio(t)
   else if (t >= T.burst) drawBurst(t)
   else if (i >= 0) { const g = T.games[i]; screen(frameKey(g.clip, frameOf(g, t))) }
-  for (const g of T.games) if (Math.abs(t - g.at) < CUT) CUTS[g.cut]((t - g.at) / CUT)
+  for (const g of T.games) if (Math.abs(t - g.at) < half(g)) CUTS[g.cut]((t - g.at) / half(g))
   if (Math.abs(t - T.studio) < CUT) CUTS.bands((t - T.studio) / CUT)
   // Into the burst: a cross wipes in from the middle (it stays as the burst's own cross).
   if (t < T.burst && t > T.burst - CUT) { ctx.fillStyle = CREAM; const e = easeIn((t - (T.burst - CUT)) / CUT); ctx.fillRect(0, H / 2 - (H / 2) * e, W, H * e) }
@@ -724,7 +726,7 @@ window.draw = time => {
   if (t < T.clear[0]) drawLogoScene(t)
   else if (t < T.land[0]) drawMap(t)
   if (t >= T.lift[0] && t < T.games[0].at) drawCodex(t)
-  if (t >= T.games[0].at - CUT) drawGames(t)
+  if (t >= T.games[0].at - 0.6) drawGames(t)
   if (t > T.push[0] && t < T.part[1]) drawVeil(t)
   const white = t < T.clear[0] ? easeIn(span(t, T.white)) : 1 - inOut(span(t, T.clear))
   if (white > 0) { ctx.globalAlpha = white; ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }
