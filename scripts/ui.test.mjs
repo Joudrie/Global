@@ -107,14 +107,14 @@ test('Today carousel: the slides run in the order asked for, World Cup last, no 
   const s = read('src/components/MainTabs.tsx')
   const deck = s.slice(s.indexOf('<HeroDeck slides={uiSlideOrder(['), s.indexOf('])} />', s.indexOf('<HeroDeck slides={uiSlideOrder([')))
   const order = ['eyebrow: t("Flag Studio")', 'eyebrow: t("The Arcade")', 'eyebrow: t("The Codex")', '<WordUpSlide ', 'title: t("Your ad here")',
-    'eyebrow: `${t("Flag of the Day")}', '<ReignSlide ', 'eyebrow: t("Save your progress")', 'title: t("48 nations, one summer")']
+    'eyebrow: `${t("Flag of the Day")}', 'id: "support"', '<ReignSlide ', 'eyebrow: t("Save your progress")', 'title: t("48 nations, one summer")']
   const at = order.map(k => deck.indexOf(k))
   assert.ok(at.every(i => i >= 0), `every slide is there: ${order.filter((_, k) => at[k] < 0)}`)
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'in this order')
   assert.doesNotMatch(deck, /Did you know\?/)
   // The UI overhaul (test site) reorders them: the maker's projects and the
   // advertisers' slide go to the back; Flag Map's and World Cup's slides are left out.
-  assert.match(s, /const UI_SLIDES = \["studio", "fotd", "codex", "arcade", "save", "wordup", "reign", "ad"\]\n/)
+  assert.match(s, /const UI_SLIDES = \["studio", "fotd", "codex", "arcade", "save", "wordup", "support", "reign", "ad"\]\n/)
   assert.match(s, /if \(!UI\) return slides\n/)
   // The save-progress slide is for signed-out players, and opens the app's own sign-in card.
   assert.match(deck, /\.\.\.\(accounts && !signedIn \? \[\{ id: "save", accent: ACCENT\.learn, eyebrow: t\("Save your progress"\), title: t\("Connect your email"\)/)

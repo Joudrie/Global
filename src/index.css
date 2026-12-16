@@ -687,7 +687,7 @@ body {
   .cz-live .cz-ptr-codex > svg { animation: czTapCodex 7s linear infinite; }
 
   /* Flag of the Day: the flag is run up into place, then catches the light now and then. */
-  .cz-live .cz-fotd { animation: czHoist 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .cz-live .cz-fotd, .cz-live .cz-fotd-pin { animation: czHoist 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .cz-live .cz-fotd::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
     background: linear-gradient(100deg, rgba(255,252,244,0), rgba(255,252,244,0.55), rgba(255,252,244,0));
     animation: czShine 5s ease-in-out 1.2s infinite; transform: translateX(-130%); }

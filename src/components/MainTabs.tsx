@@ -13,8 +13,9 @@ import { T, ACCENT, FONT, tint, ink } from "../ui/tokens"
 import { REGISTRY, GAME_COUNT, RENAMED } from "../ui/registry"
 import type { Entry, TabKey } from "../ui/registry"
 import { TabBar, SectionHeader } from "./ui"
-import { Megaphone, Menu as MenuIcon, MousePointer2 } from "lucide-react"
+import { Coffee, Megaphone, Menu as MenuIcon, MousePointer2 } from "lucide-react"
 import { LineIcon, FlameIcon, ChevronLeftIcon } from "./icons"
+import { pinThumb } from "./PinStage"
 import FlagImage from "./FlagImage"
 import EarthLogo from "./EarthLogo"
 import { FlagStudioArt } from "./FlagStudioArt"
@@ -484,11 +485,20 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
           body: t(fotd.funFact), cta: t("Read in the Codex"), onClick: () => onGoCodex(fotd.code),
           // Compact deck (test site): the flag as art beside the title, not a poster.
           ...(COMPACT ? { art: (
-            <div aria-hidden className="cz-fotd" style={{ position: "relative", width: 96, height: 64, flexShrink: 0, borderRadius: 6, overflow: "hidden", border: `1.5px solid ${T.surface}`,
-              background: T.surfaceHi, boxShadow: `0 3px 8px -4px ${tint(T.text, 0.6)}` }}>
-              <FlagImage code={fotd.code} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
-            </div>
+            // The country's enamel pin, as Flag Gacha has it (every country has one: public/pins/).
+            <img aria-hidden alt="" className="cz-fotd-pin" src={pinThumb(fotd.code)} width={360} height={258} draggable={false}
+              style={{ width: 112, height: "auto", flexShrink: 0, display: "block", filter: `drop-shadow(0 4px 5px ${tint(T.text, 0.28)})` }} />
           ) } : { cover: fotd.code }) },
+        // A tip on Ko-fi (a link out), just before the maker's other project.
+        { id: "support", accent: T.gold, eyebrow: t("Support Globalio"), title: t("Enjoying Globalio?"),
+          body: t("It's free and made by one person. If you'd like to help keep it running, even a dollar means a lot."),
+          cta: t("Support on Ko-fi"), href: KOFI_URL, onClick: () => { window.open(KOFI_URL, "_blank", "noopener") },
+          art: (
+            <div aria-hidden style={{ position: "relative", width: 92, height: 64, flexShrink: 0, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
+              border: `1.5px solid ${tint(T.gold, 0.45)}`, background: tint(T.gold, 0.08), color: T.gold }}>
+              <Coffee size={28} color={T.gold} strokeWidth={1.6} />
+            </div>
+          ) },
         { id: "reign", accent: "#8a2432", eyebrow: "Crown & Succession", title: "Crown & Succession", body: "", cta: "", custom: <ReignSlide compact={COMPACT} art={UI} /> },
         // Signed-out players only: sign in to keep progress everywhere, with a
         // Flag Gacha bonus. Opens the app's own sign-in card (SignInSheet above).
@@ -730,7 +740,7 @@ function AboutGlobalio({ onGoCodex }: { onGoCodex: () => void }) {
  *  Arcade and the save-progress slide, then the maker's other projects and the
  *  advertisers' slide at the back. Flag Map's slide is gone (its banner sits
  *  right under the carousel) and so is World Cup 2026's (the cup is over). */
-const UI_SLIDES = ["studio", "fotd", "codex", "arcade", "save", "wordup", "reign", "ad"]
+const UI_SLIDES = ["studio", "fotd", "codex", "arcade", "save", "wordup", "support", "reign", "ad"]
 function uiSlideOrder(slides: SlideData[]): SlideData[] {
   if (!UI) return slides
   return UI_SLIDES.map(id => slides.find(sl => sl.id === id)).filter((sl): sl is SlideData => !!sl)
