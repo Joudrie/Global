@@ -42,14 +42,17 @@ const T = {
   family: 31.4,            // its flag turns into its relatives, one every STEP
   // The games: clips of the real app (trailer/capture.mjs), each from `at` to the next one's.
   games: [
-    // clip, when it starts, its first frame (60 a second), how fast it plays, the cut into it
-    { clip: "realorbot", at: 35.9, from: 20, rate: 1.25, cut: "stripes" },
-    { clip: "thepeel", at: 40.4, from: 16, rate: 1.15, cut: "disc" },
+    // clip, when it starts, its first frame (60 a second), how fast it plays, the cut into it.
+    // Real or Bot, The Peel and Gacha are Sean's own phone recordings, cropped to the app (no status or Safari bar):
+    //   ffmpeg -i rec.mov -vf "fps=60,crop=1206:2144:0:196,scale=1080:1920:flags=lanczos" -q:v 2 -start_number 0 .cache/clips/<clip>/%04d.jpg
+    // Daily Dig is capture.mjs's. (Running capture.mjs for one of the three replaces the phone footage.)
+    { clip: "realorbot", at: 35.9, from: 15, rate: 1.2, cut: "stripes" },
+    { clip: "thepeel", at: 40.4, from: 10, rate: 1.1, cut: "disc" },
     { clip: "dailydig", at: 44.4, from: 14, rate: 1.15, cut: "bands" },
-    { clip: "gacha", at: 48.0, from: 30, rate: 1.2, cut: "disc" },
+    { clip: "gacha", at: 48.0, from: 0, rate: 1.2, cut: "disc" },
   ],
-  burst: 52.1,             // four more, quartered by a cross
-  end: 55.2,
+  burst: 52.4,             // four more, quartered by a cross
+  end: 55.5,
 }
 const STEP = 0.8
 const CAPTIONS = [
@@ -58,7 +61,7 @@ const CAPTIONS = [
   [19.2, 22.4, "And deeper."],
   [32.4, 35.3, "Know every one.", 0.79], // in the open row's panel, under its fact
   [36.4, 38.9, "Play them.", 0.885],
-  [53.2, 55.2, "58 games.", 0.468],
+  [53.5, 55.5, "58 games.", 0.468],
 ]
 
 // ───────── helpers ─────────
@@ -471,7 +474,7 @@ function drawCodex(t) {
 // ───────── the games: frames filmed from the real app (trailer/capture.mjs → .cache/clips/<clip>/0000.jpg…) ─────────
 const BURST = ["flagle", "tierlist", "borderchain", "flagfusion"] // one still each (frame 5)
 const frames = new Map() // "clip/n" → image
-const LAST = { realorbot: 323, thepeel: 263, dailydig: 335, gacha: 299 }
+const LAST = { realorbot: 483, thepeel: 266, dailydig: 335, gacha: 295 } // gacha: a notification arrives after frame 300
 const frameKey = (clip, n) => `${clip}/${String(Math.max(0, Math.min(LAST[clip] ?? 8, Math.round(n)))).padStart(4, "0")}`
 /** The frame of its clip a game shows at t: 60 a second of the video (not of the timeline, which SPEED runs faster), times its rate. */
 const frameOf = (g, t) => g.from + ((t - g.at) / SPEED) * 60 * (g.rate ?? 1)
