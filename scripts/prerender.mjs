@@ -536,10 +536,12 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
   .about-head p{margin:0;font-size:14px}
   /* Sean's story: his photo above the heading on phones, beside it (and the text wrapping round it) on wider screens.
      The section carries the h2's rule, so the photo and the heading start on the same line. */
-  .about-me{display:flow-root;margin:32px 0 0;padding-top:16px;border-top:1px solid var(--line)}
-  .about-me h2{margin-top:0;padding-top:0;border-top:0}
-  .about-me picture{display:block;width:160px;margin:0 0 16px}
-  .about-me img{display:block;width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--tint)}
+  .about-support{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 4px;font-size:13px;color:var(--muted)}
+  .about-support .cta{margin:0;min-height:44px;display:inline-flex;align-items:center}
+  .about-me{display:flow-root;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+  .about-me h2{margin-top:0;padding-top:0;border-top:0;min-height:84px;display:flex;align-items:center}
+  .about-me picture{float:left;width:84px;margin:0 14px 8px 0}
+  .about-me img{display:block;width:100%;aspect-ratio:1;height:auto;object-fit:cover;object-position:50% 24%;border-radius:999px;border:1px solid var(--line);background:var(--tint)}
   .stats{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .stats li{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;font-size:13px;line-height:1.3;color:var(--muted)}
   .stats b{display:block;font-family:var(--serif);font-size:22px;font-weight:800;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -575,7 +577,8 @@ ${adScript ? '<script async src="https://pagead2.googlesyndication.com/pagead/js
     .lead{font-size:18px}
     h2{font-size:24px;margin-top:48px;padding-top:24px}
     .about-me{margin-top:48px;padding-top:24px}
-    .about-me picture{float:right;width:180px;margin:0 0 16px 24px}
+    .about-me picture{width:112px;margin:0 20px 8px 0}
+    .about-me h2{min-height:112px}
     h3{font-size:17px}
     .intro{grid-template-columns:280px minmax(0,1fr);align-items:start;gap:24px}
     .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1566,6 +1569,7 @@ function aboutPage() {
 <div><h1>About Globalio</h1><p class="byline np">Started in 2026 · updated every week, see <a href="/whats-new/">What's new</a></p></div>
 </div>
 <p class="lead">Globalio is a free flag and geography game made by Sean Joudrie.</p>
+<p class="about-support np"><a class="cta" href="https://ko-fi.com/globalio" target="_blank" rel="noopener">Support Globalio on Ko-fi</a><span>It's free and stays free. A tip helps keep it running.</span></p>
 <section class="about-me" aria-labelledby="sean">
 <picture>
 <source srcset="/about/sean.webp" type="image/webp" />

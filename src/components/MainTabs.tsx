@@ -21,7 +21,7 @@ import { FlagStudioArt } from "./FlagStudioArt"
 import AdBox from "./AdBox"
 import PatchNotesStrip from "./PatchNotesStrip"
 import FlagNewsCard from "./FlagNewsCard"
-import { AD_SLOTS } from "../ads"
+import { AD_SLOTS, KOFI_URL } from "../ads"
 import Avatar, { avatarFor } from "./Avatar"
 import { PROFILE_EVENT, readProfile } from "../profile/local"
 import { FriendDot, friendRequestsLabel, useFriendRequests } from "./FriendDot"
@@ -603,6 +603,7 @@ function TodayTab({ state, today, dailyDone, streak, launch, onNavigate, onGoCod
 
       {/* Last on the page, by request: what Globalio is, then the footer line. */}
       <AboutGlobalio onGoCodex={() => onGoCodex()} />
+      {view?.ready && view.signedIn && (state.gamesPlayed ?? 0) >= SUPPORT_ASK_AFTER && <SupportAsk />}
     </div>
   )
 }
@@ -626,6 +627,38 @@ function WhenNear({ minHeight, children }: { minHeight: number; children: ReactN
   return <div ref={ref} aria-hidden style={{ minHeight }} />
 }
 
+/* ── One quiet ask for a tip (Sean, 2026-12-16): only to a signed-in player
+   who has played a few games, once ever on a device, on Today (never over a
+   game). A small card above the tab bar; "Not now" or the link closes it and
+   it doesn't come back. ──────────────────────────────────────────────────── */
+const SUPPORT_ASK_AFTER = 5
+const SUPPORT_ASKED_KEY = "globalio.supportAsked"
+function SupportAsk() {
+  const [open, setOpen] = useState(() => { try { return !localStorage.getItem(SUPPORT_ASKED_KEY) } catch { return false } })
+  // Shown once: marked as soon as it appears, so a reload doesn't bring it back.
+  useEffect(() => { if (open) try { localStorage.setItem(SUPPORT_ASKED_KEY, "1") } catch { /* private mode */ } }, [open])
+  if (!open) return null
+  return (
+    <aside className="geo-toast" aria-label={t("Support Globalio")}
+      style={{ position: "fixed", left: 12, right: 12, bottom: "calc(76px + env(safe-area-inset-bottom, 0px))", zIndex: 40, maxWidth: 440, margin: "0 auto",
+        background: T.surfaceHi, border: `1px solid ${tint(T.gold, 0.45)}`, borderRadius: 16, padding: "12px 14px", boxShadow: "0 8px 28px rgba(31,58,60,0.18)" }}>
+      <p className="geo-display" style={{ margin: 0, fontSize: 15, fontWeight: 800, color: T.text }}>{t("Enjoying Globalio?")}</p>
+      <p style={{ margin: "4px 0 10px", fontSize: 12.5, lineHeight: 1.4, color: T.muted }}>{t("It's free and made by one person. If you'd like to help keep it running, even a dollar means a lot.")}</p>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <a href={KOFI_URL} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}
+          style={{ flex: "1 1 auto", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 40, padding: "0 14px", borderRadius: 999,
+            background: T.gold, color: T.surfaceHi, fontSize: 13, fontWeight: 700, textDecoration: "none" }}>
+          <LineIcon name="heart" size={14} strokeWidth={1.8} color={T.surfaceHi} />{t("Support on Ko-fi")}
+        </a>
+        <button type="button" onClick={() => setOpen(false)}
+          style={{ flex: "0 0 auto", minHeight: 40, padding: "0 14px", borderRadius: 999, background: "transparent", border: `1px solid ${T.line}`, color: T.muted, fontSize: 13, fontWeight: 600 }}>
+          {t("Not now")}
+        </button>
+      </div>
+    </aside>
+  )
+}
+
 /* ── About Globalio: the last thing on Today. Two sentences on what the site
    is, then one small line of the links every page needs (privacy, terms,
    contact) and when it was last updated. The Codex link opens the Codex tab;
@@ -643,6 +676,9 @@ function AboutGlobalio({ onGoCodex }: { onGoCodex: () => void }) {
         {FOOTER_LINKS.map(([href, label]) => (
           <a key={href} href={href} style={{ display: "inline-flex", alignItems: "center", minHeight: 32, padding: "0 8px", color: T.dim, textDecoration: "none" }}>{t(label)}</a>
         ))}
+        <a href={KOFI_URL} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 4, minHeight: 32, padding: "0 8px", color: T.gold, fontWeight: 600, textDecoration: "none" }}>
+          <LineIcon name="heart" size={12} strokeWidth={1.8} color={T.gold} />{t("Support Globalio")}
+        </a>
       </nav>
       <p style={{ textAlign: "center", fontSize: 10.5, color: T.dim, margin: "0 0 8px" }}>
         {t("Last updated {date} · New games every month", { date: localDate(LAST_UPDATED) })}
