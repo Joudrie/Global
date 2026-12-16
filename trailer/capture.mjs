@@ -23,13 +23,17 @@ const ease = e => e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2
 // A fingertip that shows where the script touches (the app never sees it).
 const FINGER = () => {
   const dot = document.createElement("div")
-  dot.style.cssText = "position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(40,28,10,.28);border:2.5px solid rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none;z-index:2147483647;opacity:0;transition:opacity .18s, transform .12s;transform:translate(-99px,-99px)"
+  dot.style.cssText = "position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(40,28,10,.28);border:2.5px solid rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none;z-index:2147483647;opacity:0;transform:translate(-99px,-99px)"
+  // A tap shows for half a second and fades without any script running (a tap that makes the app load something
+  // big would otherwise leave it on screen until the app is free again). A drag keeps it until the finger lifts.
+  const css = document.createElement("style")
+  css.textContent = "@keyframes trailer-tap{0%,55%{opacity:1}100%{opacity:0}}"
+  let down = false, dragging = false
   const at = e => { dot.style.transform = `translate(${e.clientX}px,${e.clientY}px) scale(${down ? 0.86 : 1})` }
-  let down = false
-  addEventListener("DOMContentLoaded", () => document.documentElement.appendChild(dot))
-  addEventListener("pointerdown", e => { down = true; dot.style.opacity = "1"; at(e) }, true)
-  addEventListener("pointermove", e => at(e), true)
-  addEventListener("pointerup", e => { down = false; at(e); setTimeout(() => { if (!down) dot.style.opacity = "0" }, 220) }, true)
+  addEventListener("DOMContentLoaded", () => { document.head.appendChild(css); document.documentElement.appendChild(dot) })
+  addEventListener("pointerdown", e => { down = true; dragging = false; at(e); dot.style.animation = "none"; void dot.offsetWidth; dot.style.animation = "trailer-tap .5s forwards" }, true)
+  addEventListener("pointermove", e => { if (down && !dragging) { dragging = true; dot.style.animation = "none"; dot.style.opacity = "1" } at(e) }, true)
+  addEventListener("pointerup", e => { down = false; at(e); if (dragging) { dot.style.transition = "opacity .18s"; dot.style.opacity = "0"; setTimeout(() => { dot.style.transition = "" }, 250) } dragging = false }, true)
 }
 
 /** Press, drag through the points (each [x, y, ms to get there]), release. */
@@ -77,7 +81,7 @@ const CLIPS = {
     await tap(p, p.getByRole("button", { name: /^Drill/ }))
   } },
   // Its 3D pin stalls under begin-frame control, so this one is filmed from Chrome's screencast (smooth, but softer).
-  gacha: { play: "gacha", seconds: 4.8, screencast: true, async act(p) {
+  gacha: { play: "gacha", seconds: 6, screencast: true, async act(p) {
     await sleep(600)
     await tap(p, p.getByRole("button", { name: /Pull a flag/ }))
   } },

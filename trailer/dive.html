@@ -45,7 +45,7 @@ const T = {
     { clip: "realorbot", at: 35.9, from: 8, cut: "stripes" },
     { clip: "thepeel", at: 39.0, from: 6, cut: "disc" },
     { clip: "dailydig", at: 42.4, from: 6, cut: "bands" },
-    { clip: "gacha", at: 47.3, from: 22, cut: "disc" },
+    { clip: "gacha", at: 47.3, from: 16, cut: "disc", fast: [36, 80, 3] }, // its second of charging-up light, at three times the speed,
   ],
   burst: 51.2,             // four more, quartered by a cross
   end: 54.2,
@@ -470,14 +470,20 @@ function drawCodex(t) {
 // ───────── the games: frames filmed from the real app (trailer/capture.mjs → .cache/clips/<clip>/0000.jpg…) ─────────
 const BURST = ["flagle", "tierlist", "borderchain", "flagfusion"] // one still each (frame 5)
 const frames = new Map() // "clip/n" → image
-const LAST = { realorbot: 125, thepeel: 131, dailydig: 167, gacha: 143 }
+const LAST = { realorbot: 125, thepeel: 131, dailydig: 167, gacha: 179 }
 const frameKey = (clip, n) => `${clip}/${String(Math.max(0, Math.min(LAST[clip] ?? 8, Math.round(n)))).padStart(4, "0")}`
+/** The frame of its clip a game shows at t: 30 a second from `from`, but through `fast` ([first, last, rate]) at `rate` times the speed. */
+function frameOf(g, t) {
+  let n = g.from + (t - g.at) * 30
+  if (g.fast) { const [a, b, rate] = g.fast; if (n > a) n = n < a + (b - a) / rate ? a + (n - a) * rate : n + (b - a) * (1 - 1 / rate) }
+  return n
+}
 /** The clip frames a moment shows: the game playing, and during a cut the one before it too. */
 function clipsAt(t) {
   const out = []
   T.games.forEach((g, i) => {
     const next = T.games[i + 1]?.at ?? T.burst
-    if (t >= g.at - CUT && t < next + CUT) out.push(frameKey(g.clip, g.from + (Math.max(g.at, Math.min(next, t)) - g.at) * 30))
+    if (t >= g.at - CUT && t < next + CUT) out.push(frameKey(g.clip, frameOf(g, Math.max(g.at, Math.min(next, t)))))
   })
   if (t >= T.burst - CUT) for (const c of BURST) out.push(frameKey(c, 5))
   return out
@@ -529,7 +535,7 @@ function drawGames(t) {
   // The scene: the game whose turn it is (the cut covers the swap at its `at`).
   let i = T.games.findLastIndex(g => t >= g.at)
   if (t >= T.burst) drawBurst(t)
-  else if (i >= 0) { const g = T.games[i]; screen(frameKey(g.clip, g.from + (t - g.at) * 30)) }
+  else if (i >= 0) { const g = T.games[i]; screen(frameKey(g.clip, frameOf(g, t))) }
   for (const g of T.games) if (Math.abs(t - g.at) < CUT) CUTS[g.cut]((t - g.at) / CUT)
   // Into the burst: a cross wipes in from the middle (it stays as the burst's own cross).
   if (t < T.burst && t > T.burst - CUT) { ctx.fillStyle = CREAM; const e = easeIn((t - (T.burst - CUT)) / CUT); ctx.fillRect(0, H / 2 - (H / 2) * e, W, H * e) }
