@@ -25,7 +25,10 @@ function svgBox(text: string): { w: number; h: number; viewBox: [number, number,
   const vb = attr("viewBox")?.trim().split(/[\s,]+/).map(Number)
   const viewBox = vb && vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0 ? vb as [number, number, number, number] : null
   // Only plain numbers (and px, pt, mm…) count as a size; a percentage doesn't.
-  const size = (v?: string) => (v && !v.includes("%") ? parseFloat(v) : NaN)
+  // A size in inches, mm or points is turned into CSS pixels: read as a bare
+  // number, "5in" framed a 5 × 3 corner of the flag (Cascadia printed as a blue tile).
+  const PX: Record<string, number> = { in: 96, cm: 96 / 2.54, mm: 96 / 25.4, pt: 96 / 72, pc: 16 }
+  const size = (v?: string) => (v && !v.includes("%") ? parseFloat(v) * (PX[/[a-z]+\s*$/i.exec(v)?.[0].trim().toLowerCase() ?? ""] ?? 1) : NaN)
   const w = size(attr("width")), h = size(attr("height"))
   return { w, h, viewBox }
 }

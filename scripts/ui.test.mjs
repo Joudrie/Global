@@ -664,3 +664,18 @@ test('the UI overhaul\'s game posters move one at a time, and not under reduced 
   assert.match(play, /const deck = el\.querySelector\("\[data-deck-live\]"\)/)
   assert.match(read('src/components/FlagTile.tsx'), /<div data-poster=""/)
 })
+
+// A hosted flag (public/cf) sized in inches, mm or pt with no viewBox is read
+// as a few pixels by the Poster Maker and Flag Studio (Cascadia drew as a blank
+// blue tile). Each such file needs a viewBox and plain pixel sizes.
+test('hosted flags: no SVG is sized in physical units without a viewBox', () => {
+  const dir = path.join(ROOT, 'public/cf')
+  const bad = []
+  for (const f of fs.readdirSync(dir)) {
+    if (!f.endsWith('.svg')) continue
+    const tag = /<svg\b[^>]*>/s.exec(fs.readFileSync(path.join(dir, f), 'utf8').slice(0, 20000))?.[0]
+    if (!tag || /viewBox/.test(tag)) continue
+    if (/\s(?:width|height)="[\d.]+\s*(?:in|mm|cm|pt|pc|em|%)"/.test(tag)) bad.push(f)
+  }
+  assert.deepEqual(bad, [])
+})
