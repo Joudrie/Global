@@ -16,6 +16,7 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 - Animations: subtle and professional, tied to what the player did; none under `prefers-reduced-motion`.
 - Be careful with tokens: say roughly what a big build will cost before starting, do small fixes
   directly (no builder agents), keep screenshots few, and suggest a fresh chat for big new work.
+- Editing Sean's Instagram videos (flags added to footage of him talking): follow `docs/video-edits.md`.
 - Unfinished ideas and open questions: `docs/unfinished-business.md`. Read it at the start of a new chat.
 
 ## Merging
