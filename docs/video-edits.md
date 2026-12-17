@@ -27,6 +27,9 @@ for these rules, not a request to re-render it.
   below. Don't build an edit around his hands.
 - Directions meant only for Claude are cut from the finished video: he says "Claude," before the
   line (cut from that word to the end of the direction), or he writes them in the chat instead.
+- Work out what he means from the whole transcript before placing anything. "This is what you
+  might see, you might even see this version, but this one is the OG" about Catalonia means three
+  flags: the two Esteladas (either order) and then the Senyera, because the last one is the original.
 - When a name could mean two flags (Georgia, Congo, a historical flag), ask before rendering.
   Otherwise don't ask: follow these rules and send the result.
 
@@ -72,12 +75,12 @@ for these rules, not a request to re-render it.
 - **The look is Sean's to choose** and stays the same in every video. Until he picks, don't add text.
   His choices go here:
   - Font: a sans-serif that reads as casual but intelligent: not energetic, not formal, not
-    comic-style (Sean, 2026-12-17). Exact font: (not chosen; samples sent 2026-12-17: Figtree,
-    DM Sans, Nunito, Plus Jakarta Sans, Outfit, Atkinson Hyperlegible)
+    comic-style (Sean, 2026-12-17). Figtree, extra bold (picked from samples; to be confirmed on the first video).
   - Outline: black.
   - Fill color: white unless he says otherwise (Claude's assumption).
   - Bubble or no bubble, and its color: (not chosen)
-  - Effect when it appears: (not chosen)
+  - How it appears: the whole sentence at once, as he starts saying it, and it stays long enough to
+    read (he talks fast). Never word by word.
 
 ## Motion and style
 
