@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   width="1200" height="600" viewBox="0 0 1200 600">
+  <metadata><rdf:RDF><cc:Work rdf:about="">
+    <dc:format>image/svg+xml</dc:format>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>Aaron Nicholson’s New Zealand flag</dc:title>
+  </cc:Work></rdf:RDF></metadata>
+  <defs>
+    <g id="Star">
+      <g id="Ray" transform="translate(0,-0.3249197)">
+        <path d="M 0,0 L 0,0.5 L 1,0z"/>
+        <path d="M 0,0 L 0,-0.5 L 1,0z" transform="rotate(-36,1,0)"/>
+      </g>
+      <use xlink:href="#Ray" transform="scale(-1,1)"/>
+      <use xlink:href="#Ray" transform="rotate(72)"/>
+      <use xlink:href="#Ray" transform="rotate(-72)"/>
+      <use xlink:href="#Ray" transform="rotate(-72)scale(-1,1)"/>
+    </g>
+  </defs>
+  <g fill="#ffffff" transform="scale(5)">
+  <rect fill="#00247d" width="240" height="120"/>
+    <g transform="translate(180,24)">
+      <g id="Star57">
+        <use xlink:href="#Star" transform="scale(8)"/>
+        <use xlink:href="#Star" fill="#cc142b" transform="scale(6)"/>
+      </g>
+    </g>
+    <g transform="rotate(82,180,48)">
+      <g transform="translate(180,24)rotate(-82)">
+        <use xlink:href="#Star" transform="scale(7)"/>
+        <use xlink:href="#Star" fill="#cc142b" transform="scale(5)"/>
+      </g>
+      <use transform="translate(180,76)rotate(-82)" xlink:href="#Star57"/>
+    </g>
+    <g transform="translate(180,96)">
+      <use xlink:href="#Star" transform="scale(9)"/>
+      <use xlink:href="#Star" fill="#cc142b" transform="scale(7)"/>
+    </g>
+  <path d="M0,28V32L3,35L0,38V42H24L0,50V54L58,60H62L66,56L70,60H74V46L104,60
+H112L120,32V28L117,25L120,22V18H96L120,10V6L62,0H58L54,4L50,0H46V14L16,0H8Z
+M42,28H12V14ZM62,18V10H86ZM78,32H108V46ZM58,42V50H34Z
+M240,119V117L234,116L233,117L234,118Z"/>
+  <path fill="#cc142b" d="M0,0V28H8V8L50,28H58V0H50V20L8,0Z
+M62,0V6H105L62,22V28H120V22H77L120,6V0Z
+M0,32V38H43L0,54V60H58V54H15L58,38V32Z
+M62,32V60H70V40L112,60H120V32H112V52L70,32Z"/>
+  </g>
+  <g id="TwLp"><path id="Loop" fill="#ffffff" d="M130,590C172.09664,599.64452,223.06366,604.09284,260,590L265,585
+L260,580C229.0625,563.125,202.53627,558.36543,183.65625,558.625
+C168.97179,558.82688,158.91312,562.06516,155,565
+C135,580,170,595,170,570H175C175,595,230,595,210,570L240,580
+C214.30895,597.49238,171.87374,588.29878,130,580L125,585Z
+M205,570C205,575,210,580,200,580C190,580,187.73242,574.58102,185,570Z"/>
+  <use x="-130" xlink:href="#Loop"/></g>
+  <use x="260" xlink:href="#TwLp"/><use x="520" xlink:href="#TwLp"/>
+  <use x="780" xlink:href="#TwLp"/><use x="910" xlink:href="#Loop"/>
+</svg>

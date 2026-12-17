@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="900"
+   height="600"
+   viewBox="0 0 30 20"
+   version="1.1"
+   id="svg17"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3">
+    <path
+       id="s"
+       d="M0,-1 0.587785,0.809017 -0.951057,-0.309017H0.951057L-0.587785,0.809017z"
+       fill="#FFFF00" />
+  </defs>
+  <rect
+     width="30"
+     height="20"
+     fill="#EE1C25"
+     id="rect5" />
+  <use
+     xlink:href="#s"
+     transform="translate(5,5) scale(3)"
+     id="use7" />
+  <use
+     xlink:href="#s"
+     transform="translate(10,2) rotate(23.036243)"
+     id="use9" />
+  <use
+     xlink:href="#s"
+     transform="translate(12,4) rotate(45.869898)"
+     id="use11" />
+  <use
+     xlink:href="#s"
+     transform="translate(12,7) rotate(69.945396)"
+     id="use13" />
+  <use
+     xlink:href="#s"
+     transform="translate(10,9) rotate(20.659808)"
+     id="use15" />
+  <path
+     id="path2186"
+     style="fill:#ee1c25;fill-opacity:1;stroke-width:2.51339;stroke-linecap:round;stroke-linejoin:round"
+     d="m 150,120 c 12.06194,2.49619 22.30985,13.41177 24.87891,23.33398 3.0173,11.26034 -1.90448,23.14343 -12,28.97266 -10.09614,5.8288 -22.84852,4.14974 -31.0918,-4.09375 l -3,3 c 9.60116,9.60108 24.45392,11.55651 36.21289,4.76758 11.75881,-6.78872 17.49208,-20.62883 13.97852,-33.74414 C 175.4645,129.12019 163.57871,119.99977 150,120 Z"
+     transform="scale(0.03333333)" />
+  <rect
+     style="fill:#ee1c25;fill-opacity:1;stroke-width:0.11751;stroke-linecap:round;stroke-linejoin:round"
+     id="rect2405"
+     width="0.14142188"
+     height="0.55574107"
+     x="7.0003562"
+     y="0.85847193"
+     transform="rotate(45)" />
+  <rect
+     style="fill:#ee1c25;fill-opacity:1;stroke-width:0.20958;stroke-linecap:round;stroke-linejoin:round"
+     id="rect2405-4"
+     width="0.14142145"
+     height="1.7677665"
+     x="-0.070710719"
+     y="6.7175131"
+     transform="rotate(-45)" />
+  <rect
+     style="fill:#ee1c25;fill-opacity:1;stroke-width:0.148196;stroke-linecap:round;stroke-linejoin:round"
+     id="rect2405-4-2"
+     width="0.070710726"
+     height="1.7677665"
+     x="-0.070710719"
+     y="6.7175131"
+     transform="rotate(-45)" />
+  <path
+     style="fill:#ee1c25;stroke:none;stroke-width:0.0333333px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;fill-opacity:1"
+     d="m 4.6035785,4.3964169 0.499974,2.83e-5 -0.7071069,0.7071066 -0.250028,-0.2499736 z"
+     id="path14995" />
+</svg>

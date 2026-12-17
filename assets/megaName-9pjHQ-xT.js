@@ -1,0 +1,1 @@
+import{Hn as e,In as t,Ln as n}from"./index-gSeRiOQP.js";function r(r){let i=r.key??``;return i.startsWith(`country:`)?n(i.slice(8),r.title):r.kind===`subdivision`?e(r.title):r.kind===`city`?t(r.title):r.title}export{r as t};
