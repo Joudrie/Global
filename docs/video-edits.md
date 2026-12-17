@@ -119,6 +119,10 @@ video files to the repo.
 
 ## Tools
 
+- `public/teleprompter.html` (https://joudrie.github.io/Global/teleprompter.html): Sean's free
+  teleprompter. The script scrolls over the front camera while it records; he saves the take and
+  sends it. A tool for us for now; not linked anywhere.
+
 - `scripts/video/raster-flags.mjs`: turns Codex SVG flags into PNGs.
 - `scripts/video/flag-overlay.py`: the test-one edit, kept as the starting point until there is a
   render script that reads a cue list.
