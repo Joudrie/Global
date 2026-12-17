@@ -1560,6 +1560,11 @@ ${IDENTIFIER_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(
 
 // ── about, contact, 404 ──────────────────────────────────────────────────────
 const totalSubs = [...SUBREGIONS.values()].flat().filter(s => s.flagUrl && !s.noFlag && !s.groupHeader).length
+// Every flag in Globalio: the Mega Codex wall (countries, regions, historical,
+// identity, cities…) plus Flag Map's counties and towns. Rounded down to the
+// thousand, so it never claims more than the data holds (a few cities are in both).
+const { CODEX_COUNTS, LOCAL_COUNTS } = await import(path.join(ROOT, 'src/data/codexCounts.ts'))
+const allFlags = Math.floor((CODEX_COUNTS.mega + LOCAL_COUNTS.flags - CODEX_COUNTS.cities) / 1000) * 1000
 
 function aboutPage() {
   const body = `
@@ -1589,12 +1594,14 @@ function aboutPage() {
 <h2 id="feedback">Help shape it</h2>
 <p>I'd love to hear what you think. I want Globalio to keep growing and changing, and I want you to be part of that. If you have an idea, or spot something I should fix, tell me at <a href="mailto:${CONTACT_EMAIL}?subject=Globalio">${CONTACT_EMAIL}</a>. There's a lot I still plan to improve. It's a one-man operation, but I love working on it, and I can't wait to see where it goes. Thank you for coming by.</p>
 <h2 id="today">Globalio today</h2>
-<p>Globalio covers the flags of all ${FLAGS.length} countries, ${totalSubs.toLocaleString('en')} state, province and regional
-flags, ${HISTORICAL_FLAGS.length} historical states and empires, and ${IDENTITY_FLAGS.length} identity flags, including pride
+<p>Globalio holds more than ${allFlags.toLocaleString('en')} flags: all ${FLAGS.length} countries, ${totalSubs.toLocaleString('en')} state, province and regional
+flags, ${LOCAL_COUNTS.flags.toLocaleString('en')} county, city and town flags, ${HISTORICAL_FLAGS.length} historical states and empires, and ${IDENTITY_FLAGS.length} identity flags, including pride
 flags, indigenous and ethnic flags, separatist movements and micronations.</p>
 <ul class="stats np">
+  <li><b>${allFlags.toLocaleString('en')}+</b>flags in all</li>
   <li><b>${FLAGS.length}</b>countries</li>
   <li><b>${totalSubs.toLocaleString('en')}</b>regional flags</li>
+  <li><b>${LOCAL_COUNTS.flags.toLocaleString('en')}</b>county, city and town flags</li>
   <li><b>${HISTORICAL_FLAGS.length}</b>historical states</li>
   <li><b>${IDENTITY_FLAGS.length}</b>identity flags</li>
   <li><b>${GAME_COUNT}</b>games</li>
