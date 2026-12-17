@@ -321,7 +321,7 @@ const DATA_KEYS = [
   // Passed as props and translated where they're shown
   'Change your username', 'Claim a username', 'Cancel', 'Not now', 'Pick a username',
   'Go', 'Continue', 'Done', 'right answer', 'wrong answer',
-  'Globalio — Learn Every Flag in the World',
+  'Globalio — Flags of the World: 37,000+ Flags, Organized',
   // Explorer ranks (ProfileView.tsx → RANKS)
   ...[...read('src/components/ProfileView.tsx').matchAll(/\{ min: \d+, title: "([^"]+)" \}/g)].map(m => m[1]),
   // Flag Studio's Daily Design Brief (data/designBriefs.ts; switched off,

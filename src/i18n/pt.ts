@@ -24,7 +24,7 @@ import dailydig from "./pt/dailydig"
 
 const messages: Dictionary = {
   // ── Document, header and tab bar (index.html, MainTabs, ui.tsx) ──────────
-  "Globalio — Learn Every Flag in the World": "Globalio: aprenda todas as bandeiras do mundo",
+  "Globalio — Flags of the World: 37,000+ Flags, Organized": "Globalio: bandeiras do mundo, mais de 37.000 bandeiras organizadas",
   "learn every flag in the world": "aprenda todas as bandeiras do mundo",
   "Day streak: {n}": { one: "Sequência: {n} dia", other: "Sequência: {n} dias" },
   "Settings": "Configurações",

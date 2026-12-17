@@ -10,6 +10,8 @@ then `scripts/prerender.mjs` writes the static content pages, 404 and sitemap in
 ## Working with Sean
 
 - Plain, short messages. American spelling. No emoji as icons.
+- The Codex is the product (Sean, 2026-12-17): the clearest, best-organized flag archive, for a serious audience.
+  The games are how you test what you learned. Lead with the Codex in copy, search titles, the trailer and outreach.
 - Every pixel on Today's first screen counts: no filler, no headers or spacing that don't earn their place.
 - Animations: subtle and professional, tied to what the player did; none under `prefers-reduced-motion`.
 - Be careful with tokens: say roughly what a big build will cost before starting, do small fixes
