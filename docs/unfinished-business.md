@@ -38,6 +38,12 @@ an idea, an open question, or something waiting on Sean.
 - A DM to a flag creator; a case study (needs Sean's analytics numbers); a "Flag of the Week" script
   for Reels/Shorts.
 
+## Later, maybe
+
+- The teleprompter as its own product (own repo, nothing to do with Globalio): pick the platform and
+  it sets the ratio; the edit knows the script. Sean, 2026-12-17: a later thing; for now it is just a
+  free tool for us. If it starts, move `public/teleprompter.html` out of this repo.
+
 ## Open questions from earlier
 
 - UK nations, territories and predecessors as cards?
