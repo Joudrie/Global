@@ -71,9 +71,11 @@ for these rules, not a request to re-render it.
 - It sits in the upper two thirds, clear of his face and of Instagram's buttons.
 - **The look is Sean's to choose** and stays the same in every video. Until he picks, don't add text.
   His choices go here:
-  - Font: (not chosen)
-  - Fill color: (not chosen)
-  - Stroke / outline: (not chosen)
+  - Font: a sans-serif that reads as casual but intelligent: not energetic, not formal, not
+    comic-style (Sean, 2026-12-17). Exact font: (not chosen; samples sent 2026-12-17: Figtree,
+    DM Sans, Nunito, Plus Jakarta Sans, Outfit, Atkinson Hyperlegible)
+  - Outline: black.
+  - Fill color: white unless he says otherwise (Claude's assumption).
   - Bubble or no bubble, and its color: (not chosen)
   - Effect when it appears: (not chosen)
 
