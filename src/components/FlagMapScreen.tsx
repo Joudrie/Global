@@ -76,6 +76,7 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
   const [ready, setReady] = useState(false)
   const [allSubs, setAllSubs] = useState(savedSubs)
   const [subsP, setSubsP] = useState<{ done: number; total: number } | null>(null)
+  const [hintsDone, setHintsDone] = useState<number[]>([]) // the levels whose hint has faded
   const depthRef = useRef(0)
   const leaving = useRef(false)
   const syncing = useRef(false) // a history.go() of ours is under way
@@ -253,11 +254,9 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
             </span>
           </div>
         )}
-        {/* What to tap next: a country, then one of its subdivisions. Steps aside for the card and the loading notes. */}
-        {hint && ready && !failed && !busy && !card && !(allSubs && subsP) && (
-          <div data-flagmap-hint style={{ position: "absolute", top: 12, right: 12, maxWidth: "calc(100% - 24px)", padding: "6px 12px", borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.text, fontSize: 13, fontWeight: 600, lineHeight: 1.3, textAlign: "right", pointerEvents: "none" }}>
-            {hint}
-          </div>
+        {/* What to tap next: a country, then one of its subdivisions. Once per level a visit; steps aside for the card and the loading notes. */}
+        {hint && !hintsDone.includes(depth) && ready && !failed && !busy && !card && !(allSubs && subsP) && (
+          <TapHint key={depth} text={hint} onDone={() => setHintsDone(d => [...d, depth])} />
         )}
         {failed && (
           <div role="alert" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: 24, textAlign: "center" }}>
@@ -290,6 +289,29 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
 
         {card && <AreaCard card={card} onClose={() => setCard(null)} />}
       </div>
+    </div>
+  )
+}
+
+/** A line of plain text over the map's top right corner that fades away after a few seconds. Taps go through to the map. */
+const HINT_MS = 5000
+const HINT_FADE_MS = 700
+function TapHint({ text, onDone }: { text: string; onDone: () => void }) {
+  const [out, setOut] = useState(false)
+  const done = useRef(onDone)
+  done.current = onDone
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const fade = window.setTimeout(() => setOut(true), HINT_MS)
+    const end = window.setTimeout(() => done.current(), HINT_MS + (still ? 0 : HINT_FADE_MS))
+    return () => { window.clearTimeout(fade); window.clearTimeout(end) }
+  }, [])
+  // The soft edge in the map's own color keeps it readable where flags pass under it.
+  const edge = "#F2EAD8"
+  return (
+    <div data-flagmap-hint style={{ position: "absolute", top: 12, right: 16, maxWidth: "calc(100% - 32px)", color: T.text, fontSize: 14, fontWeight: 600, lineHeight: 1.3, textAlign: "right", pointerEvents: "none",
+      textShadow: `0 0 3px ${edge}, 0 0 3px ${edge}, 0 0 6px ${edge}, 0 0 6px ${edge}`, opacity: out ? 0 : 1, transition: `opacity ${HINT_FADE_MS}ms ease-out` }}>
+      {text}
     </div>
   )
 }
