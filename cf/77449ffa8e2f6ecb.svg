@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   viewBox="0 0 1986 993"
+   height="993"
+   width="1986"
+   id="svg885"
+   version="1.1">
+  <metadata
+     id="metadata891">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs889">
+    <clipPath
+       id="Canton">
+      <path
+         id="path899"
+         d="M 0,0 L 600,0 L 600,300 L 0,300 z" />
+    </clipPath>
+    <clipPath
+       id="Diagonals">
+      <path
+         id="path902"
+         d="M 0,0 L 300,150 L 0,150 z M 300,0 L 600,0 L 300,150 z M 300,150 L 600,150 L 600,300 z M 300,150 L 300,300 L 0,300 z" />
+    </clipPath>
+    <g
+       id="Pentagram">
+      <g
+         transform="translate(0,-0.324925)"
+         id="Arm">
+        <path
+           id="path905"
+           d="M 0,0 L 0,0.5 L 1,0 z" />
+        <path
+           id="path907"
+           transform="rotate(-36,1,0)"
+           d="M 0,0 L 0,-0.5 L 1,0 z" />
+      </g>
+      <use
+         id="use910"
+         transform="scale(-1,1)"
+         xlink:href="#Arm" />
+      <use
+         id="use912"
+         transform="rotate(72,0,0)"
+         xlink:href="#Arm" />
+      <use
+         id="use914"
+         transform="rotate(-72,0,0)"
+         xlink:href="#Arm" />
+      <use
+         id="use916"
+         transform="rotate(-72,0,0) scale(-1,1)"
+         xlink:href="#Arm" />
+    </g>
+  </defs>
+  <path
+     id="path955"
+     d="m 0,992.9375 v -993 l 1986,-8.3999e-4 V 992.9375 Z"
+     style="fill:#18a9e0;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+  <g
+     transform="matrix(0.83779455,0,0,0.83779455,7.291399,14.97913)"
+     style="opacity:1;fill:#ffffff;fill-opacity:1"
+     id="g949">
+    <use
+       id="use936"
+       transform="matrix(66.245358,2.9353231e-8,-2.9233401e-8,66.516902,516.65935,303.9126)"
+       xlink:href="#Pentagram"
+       style="display:inline;opacity:1;fill:#ffffff;fill-opacity:1"
+       x="0"
+       y="0"
+       width="100%"
+       height="100%" />
+    <use
+       id="use931"
+       transform="matrix(78.996594,0,0,78.996594,336.28231,151.92806)"
+       xlink:href="#Pentagram"
+       style="display:inline;opacity:1;fill:#ffffff;fill-opacity:1"
+       x="0"
+       y="0"
+       width="100%"
+       height="100%" />
+    <use
+       id="use941"
+       transform="matrix(66.049126,8.8441905e-8,-8.8612587e-8,65.921904,136.02961,356.73572)"
+       xlink:href="#Pentagram"
+       style="display:inline;opacity:1;fill:#ffffff;fill-opacity:1"
+       x="0"
+       y="0"
+       width="100%"
+       height="100%" />
+    <use
+       id="use948"
+       transform="matrix(78.373308,0,0,78.488908,336.51683,686.02318)"
+       xlink:href="#Pentagram"
+       style="display:inline;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.01524346;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       x="0"
+       y="0"
+       width="100%"
+       height="100%" />
+  </g>
+  <path
+     id="path951"
+     d="m 0,716.60414 c 61.981642,3.03107 122.17972,3.33699 181.77468,2.46504 104.71262,-1.53208 207.07013,-9.12042 310.87656,-22.9182 71.39934,-9.49028 143.18204,-21.97071 214.21861,-36.81573 36.90184,-7.71165 73.64877,-15.88345 109.75802,-25.43198 C 929.90161,603.94976 1041.4087,568.49579 1150.0621,525.62559 1266.3022,479.762 1379.2924,425.52462 1488.204,364.08519 1592.0583,305.49871 1693.2851,240.09586 1789.0244,168.43874 1857.3147,117.32613 1922.2174,62.691046 1986,6.6263495 V 993 H 0 Z"
+     style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+  <path
+     id="path953"
+     d="M 1986,6.6263495 C 1917.7776,88.370403 1848.7894,161.39296 1779.121,226.91775 c -58.1399,54.68198 -116.4365,106.34382 -175.7597,154.12894 -41.8762,33.73146 -84.0751,66.32635 -126.4856,96.68785 -73.0311,52.28271 -146.6897,99.13438 -220.4083,142.3593 -106.7989,62.62157 -213.278,115.92204 -321.89077,160.90014 -63.99947,26.50308 -128.42726,51.85812 -192.84274,72.86278 -57.97425,18.90429 -115.77173,36.72947 -173.74065,51.8143 C 512.9756,919.98791 457.79136,931.75125 402.59728,942.72203 268.47328,969.38148 133.77577,986.22782 0,993 h 1986 z"
+     style="opacity:1;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+</svg>

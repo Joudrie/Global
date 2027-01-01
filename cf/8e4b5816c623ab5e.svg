@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="600" height="500" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="600" height="500" fill="white"/>
+
+<rect x="240" y="0" width="120" height="500" fill="#c8102e"/>
+<rect x="0" y="200" width="600" height="100" fill="#c8102e"/>
+
+<rect x="0" y="0" width="192" height="160" fill="#012169"/>
+
+<path d="M0,0 L192,160 M192,0 L0,160" stroke="white" stroke-width="30"/>
+
+</svg>

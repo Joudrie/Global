@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.1"
+   id="svg885"
+   width="1986"
+   height="993"
+   viewBox="0 0 1986 993">
+  <metadata
+     id="metadata891">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs889">
+    <clipPath
+       id="Canton">
+      <path
+         id="path899"
+         d="M 0,0 L 600,0 L 600,300 L 0,300 z" />
+    </clipPath>
+    <clipPath
+       id="Diagonals">
+      <path
+         id="path902"
+         d="M 0,0 L 300,150 L 0,150 z M 300,0 L 600,0 L 300,150 z M 300,150 L 600,150 L 600,300 z M 300,150 L 300,300 L 0,300 z" />
+    </clipPath>
+    <g
+       id="Pentagram">
+      <g
+         transform="translate(0,-0.324925)"
+         id="Arm">
+        <path
+           id="path905"
+           d="M 0,0 L 0,0.5 L 1,0 z" />
+        <path
+           id="path907"
+           transform="rotate(-36,1,0)"
+           d="M 0,0 L 0,-0.5 L 1,0 z" />
+      </g>
+      <use
+         id="use910"
+         transform="scale(-1,1)"
+         xlink:href="#Arm" />
+      <use
+         id="use912"
+         transform="rotate(72,0,0)"
+         xlink:href="#Arm" />
+      <use
+         id="use914"
+         transform="rotate(-72,0,0)"
+         xlink:href="#Arm" />
+      <use
+         id="use916"
+         transform="rotate(-72,0,0) scale(-1,1)"
+         xlink:href="#Arm" />
+    </g>
+  </defs>
+  <path
+     style="display:inline;fill:#00237d;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     d="M 0,5e-6 H 1986 V 993 H 0 Z"
+     id="path1033" />
+  <path
+     style="display:inline;opacity:1;fill:#cf002e;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     d="M 0,993 C 229.66089,918.05326 458.46095,808.1976 670.4452,668.08222 747.65509,617.04874 822.53624,561.41323 894.55455,502.82119 1060.296,367.97866 1226.9736,198.19733 1373.1707,3e-6 L 1986,5e-6 V 993 Z"
+     id="path895" />
+  <path
+     style="display:inline;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     d="m 0,993 c 103.66673,-23.79502 219.4316,-56.55687 336.43018,-99.56389 62.10434,-22.82867 124.34967,-48.18465 186.88223,-76.27454 73.3633,-32.9551 146.56021,-70.24519 218.47353,-110.47484 55.62431,-31.11728 111.00717,-64.07261 164.4004,-99.25111 48.11877,-31.70339 95.03476,-64.40493 139.92626,-98.48414 15.4358,-11.71799 34.253,-26.08508 55.2711,-42.79834 37.8197,-30.07364 83.3821,-66.84127 131.9335,-110.47647 39.925,-35.88224 82.5212,-75.6306 124.8488,-118.38868 44.5199,-44.97266 88.7906,-93.24488 131.3465,-142.598345 C 1516.4218,63.481972 1541.4411,31.741363 1567.2309,0 H 1986 v 993 z"
+     id="path897" />
+  <use
+     id="use936"
+     transform="matrix(64.634683,2.8522626e-8,-2.8522626e-8,64.634683,518.21726,304.95117)"
+     xlink:href="#Pentagram"
+     style="display:inline;opacity:1;fill:#ffffff"
+     x="0"
+     y="0"
+     width="100%"
+     height="100%" />
+  <use
+     height="100%"
+     width="100%"
+     y="0"
+     x="0"
+     style="display:inline;opacity:1;fill:#cf002e;fill-opacity:1"
+     xlink:href="#Pentagram"
+     transform="matrix(46.387489,0,0,46.387489,518.48635,304.91686)"
+     id="use874" />
+  <use
+     id="use931"
+     transform="matrix(77.342584,0,0,77.342584,336.43254,152.30929)"
+     xlink:href="#Pentagram"
+     style="display:inline;opacity:1;fill:#ffffff"
+     x="0"
+     y="0"
+     width="100%"
+     height="100%" />
+  <use
+     id="use941"
+     transform="matrix(64.507399,8.6544183e-8,-8.6544183e-8,64.507399,135.0914,357.95739)"
+     xlink:href="#Pentagram"
+     style="display:inline;opacity:1;fill:#ffffff"
+     x="0"
+     y="0"
+     width="100%"
+     height="100%" />
+  <use
+     id="use943"
+     transform="matrix(46.697128,-3.0911239e-8,3.0911239e-8,46.697128,135.52449,357.91186)"
+     xlink:href="#Pentagram"
+     style="display:inline;opacity:1;fill:#cf002e;fill-opacity:1"
+     x="0"
+     y="0"
+     width="100%"
+     height="100%" />
+  <use
+     id="use948"
+     transform="matrix(76.616282,0,0,76.616282,336.92525,689.34281)"
+     xlink:href="#Pentagram"
+     style="display:inline;opacity:1;fill:#ffffff"
+     x="0"
+     y="0"
+     width="100%"
+     height="100%" />
+  <use
+     id="use950"
+     transform="matrix(57.773578,0,0,57.773578,336.77358,689.65128)"
+     xlink:href="#Pentagram"
+     style="display:inline;opacity:1;fill:#cf002e;fill-opacity:1"
+     x="0"
+     y="0"
+     width="100%"
+     height="100%" />
+  <path
+     style="display:inline;opacity:1;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     d="m 0,993 c 110.15117,-6.66563 223.55367,-18.73911 338.83849,-38.77228 61.19305,-10.63359 122.75146,-23.44531 184.90778,-39.11401 36.63545,-9.23526 74.02579,-19.03903 110.93851,-29.92168 38.84345,-11.45187 77.70201,-23.36176 116.47843,-36.70697 27.79434,-9.56565 55.49156,-20.14332 83.36494,-30.5475 138.95735,-51.86805 277.36055,-117.2707 411.03045,-194.65895 122.7409,-71.06093 242.5436,-153.36829 356.7262,-246.36254 31.7233,-25.83656 62.4584,-51.27558 93.1604,-78.82699 30.0025,-26.92379 59.9844,-55.93102 89.8896,-83.68045 C 1854.1451,150.55867 1919.4077,78.124618 1986,5e-6 V 993 Z"
+     id="path1031" />
+  <use
+     height="100%"
+     width="100%"
+     y="0"
+     x="0"
+     style="display:inline;opacity:1;fill:#cf002e;fill-opacity:1"
+     xlink:href="#Pentagram"
+     transform="matrix(59.847733,0,0,59.689043,336.70642,151.9892)"
+     id="use856" />
+</svg>

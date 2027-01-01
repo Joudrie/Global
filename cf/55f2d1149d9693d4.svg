@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="600" height="500" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="600" height="500" fill="white"/>
+
+<path d="M300,0 v500" stroke="#c8102e" stroke-width="120" />
+<path d="M0,250 h600" stroke="#c8102e" stroke-width="100" />
+
+<path d="M252,210 l96,80 m0,-80 l-96,80" stroke="white" stroke-width="16" />
+</svg>

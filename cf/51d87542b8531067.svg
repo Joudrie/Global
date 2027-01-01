@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300">
+<rect width="600" height="300" fill="#1b3276"/>
+<path d="M0,0V90H440V180H600V0z" fill="#ea1b23"/>
+<path d="M160,150H600V210H160z" fill="#fff"/>
+<circle cx="160" cy="150" r="60" fill="#fff"/>
+<circle cx="440" cy="150" r="60" fill="#1b3276"/>
+</svg>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="600" height="300" version="1.1" xmlns="http://www.w3.org/2000/svg">
+ <g >
+  <rect width="600" height="300" fill="#169b62"/>
+  <rect x="200" width="400" height="300" fill="#fff"/>
+  <rect x="400" width="200" height="300" fill="#ff883e"/>
+ </g>
+ <path d="m299.69 97.2a31.334 31.334 0 1 0 0.61435 0m-0.30718-36.249v178.17m-59.903-110.59h119.81" stroke="#29399f" fill="none" stroke-linecap="round" stroke-width="15"/>
+</svg>
