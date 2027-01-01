@@ -209,6 +209,8 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
   const mainRef = useRef<HTMLElement>(null)
   useLayoutEffect(() => { if (tab !== "codex" && mainRef.current) mainRef.current.scrollTop = 0 }, [tab])
 
+  // Flag Map in the middle of the tab bar (when it's switched on).
+  const flagMapEntry = REGISTRY.find(e => e.id === "flagmap")
   const launch = (e: Entry) => {
     pushRecent(e.id)
     if (e.action === "quickplay") return onQuickPlay()
@@ -328,7 +330,7 @@ export default function MainTabs({ state, tab, onTab, onNavigate, onQuickPlay, o
         {tab === "you" && <YouTab state={state} onNavigate={onNavigate} onSetUsername={onSetUsername} onOpenPlayer={onOpenPlayer} />}
       </main>
 
-      <TabBar active={tab} onChange={handleTab} />
+      <TabBar active={tab} onChange={handleTab} onMap={flagMapEntry ? () => launch(flagMapEntry) : undefined} />
 
       {SIDE_MENU && menuOpen && (
         <Suspense fallback={<div role="status" style={{ position: "absolute", inset: 0, zIndex: 80, background: tint(T.text, 0.45) }}><span className="sr-only">{t("Loading…")}</span></div>}>

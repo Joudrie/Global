@@ -220,25 +220,40 @@ const TAB_META: { key: TabKey; label: string; glyph: string; accent: string }[] 
   { key: "you",   label: msg("You"),   glyph: "you",   accent: T.cyan },
 ]
 
-export function TabBar({ active, onChange }: { active: TabKey; onChange: (t: TabKey) => void }) {
+/** The tab icon's pop as it's tapped (index.css → .tab-pop; test site only, none under reduced motion). */
+function pop(e: MouseEvent<HTMLButtonElement>) {
+  const ic = e.currentTarget.querySelector<HTMLElement>("[data-tab-icon]")
+  if (ic && TODAY_HERO_TEST()) { ic.classList.remove("tab-pop"); void ic.offsetWidth; ic.classList.add("tab-pop") }
+}
+
+/* The four tabs, and with `onMap` Flag Map in the middle: a raised blue globe
+   that opens it (a shortcut, not a tab). */
+export function TabBar({ active, onChange, onMap }: { active: TabKey; onChange: (t: TabKey) => void; onMap?: () => void }) {
+  const items = onMap ? [...TAB_META.slice(0, 2), null, ...TAB_META.slice(2)] : TAB_META
   return (
     <nav aria-label={t("Tabs")} style={{
       position: "relative", zIndex: 60, flexShrink: 0,
-      display: "grid", gridTemplateColumns: "repeat(4,1fr)",
+      display: "grid", gridTemplateColumns: `repeat(${items.length},1fr)`,
       background: "rgba(251,244,228,0.94)",
       backdropFilter: "blur(14px)",
       borderTop: `1px solid ${T.line}`, paddingBottom: "env(safe-area-inset-bottom)",
     }}>
-      {TAB_META.map(tab => {
+      {items.map(tab => {
+        if (!tab) return (
+          <button key="flagmap" onClick={e => { pop(e); onMap?.() }} aria-label={t("Flag Map")} title={t("Flag Map")}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 54, background: "transparent" }}>
+            <span data-tab-icon style={{
+              width: 52, height: 52, marginTop: -20, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center",
+              background: ink(T.cyan), boxShadow: `0 0 0 4px ${T.bg}, 0 4px 12px -4px ${tint(T.text, 0.5)}`,
+            }}>
+              <Glyph glyph="globe" size={26} color={T.onAccent} />
+            </span>
+          </button>
+        )
         const on = active === tab.key
         const label = t(tab.label)
         return (
-          <button key={tab.key} onClick={e => {
-              // The icon pops as it's tapped (index.css → .tab-pop; test site only, none under reduced motion).
-              const ic = e.currentTarget.querySelector<HTMLElement>("[data-tab-icon]")
-              if (ic && TODAY_HERO_TEST()) { ic.classList.remove("tab-pop"); void ic.offsetWidth; ic.classList.add("tab-pop") }
-              onChange(tab.key)
-            }} aria-label={label} aria-current={on ? "page" : undefined}
+          <button key={tab.key} onClick={e => { pop(e); onChange(tab.key) }} aria-label={label} aria-current={on ? "page" : undefined}
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, padding: "11px 0 10px", minHeight: 54, position: "relative", background: "transparent" }}>
             <span style={{
               position: "absolute", top: 0, height: 2, width: 26, borderRadius: 2,
@@ -247,8 +262,8 @@ export function TabBar({ active, onChange }: { active: TabKey; onChange: (t: Tab
             <span data-tab-icon style={{ display: "flex", color: on ? tab.accent : T.dim, opacity: on ? 1 : 0.8, transition: "color 0.15s, opacity 0.15s" }}>
               <Glyph glyph={tab.glyph} size={19} color={on ? tab.accent : T.dim} />
             </span>
-            {/* A long label (French "Aujourd’hui") tracks tighter so it fits a quarter of 320px. */}
-            <span className="geo-micro" style={{ fontSize: 9.5, ...(label.length > 9 ? { letterSpacing: "0.1em" } : null), color: on ? ink(tab.accent) : T.dim }}>{t(tab.label)}</span>
+            {/* A long label (French "Aujourd’hui") tracks tighter so it fits a quarter of 320px (a fifth, beside Flag Map). */}
+            <span className="geo-micro" style={{ fontSize: 9.5, ...(label.length > 9 ? (onMap ? { fontSize: 8.5, letterSpacing: "0.02em" } : { letterSpacing: "0.1em" }) : null), color: on ? ink(tab.accent) : T.dim }}>{t(tab.label)}</span>
           </button>
         )
       })}
