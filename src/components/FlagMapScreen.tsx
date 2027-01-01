@@ -199,6 +199,8 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
 
   const trail: { name: string; depth: number }[] = [{ name: t("The World"), depth: 0 }, ...crumbs.map(c => ({ name: areaName(c.id, c.name, c.en), depth: c.depth }))]
 
+  const hint = depth === 0 ? t("Tap a country to look inside") : depth === 1 ? t("Keep going: tap a subdivision") : null
+
   return (
     <div className="flex flex-col" style={{ height: "100dvh", background: T.bg, color: T.text, overflow: "hidden" }}>
       <header style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px 8px" }}>
@@ -249,6 +251,12 @@ export default function FlagMapScreen({ onBack }: { onBack: () => void }) {
             <span aria-hidden style={{ display: "block", width: "100%", height: 2, borderRadius: 999, background: T.line, overflow: "hidden" }}>
               <span style={{ display: "block", height: "100%", width: `${Math.round((100 * subsP.done) / Math.max(1, subsP.total))}%`, background: ink(A) }} />
             </span>
+          </div>
+        )}
+        {/* What to tap next: a country, then one of its subdivisions. Steps aside for the card and the loading notes. */}
+        {hint && ready && !failed && !busy && !card && !(allSubs && subsP) && (
+          <div data-flagmap-hint style={{ position: "absolute", top: 12, right: 12, maxWidth: "calc(100% - 24px)", padding: "6px 12px", borderRadius: 999, background: T.surface, border: `1px solid ${T.line}`, color: T.text, fontSize: 13, fontWeight: 600, lineHeight: 1.3, textAlign: "right", pointerEvents: "none" }}>
+            {hint}
           </div>
         )}
         {failed && (

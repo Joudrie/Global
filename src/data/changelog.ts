@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2027-01-01",
+    title: "Flag Map shows you where to tap",
+    items: [
+      "A short hint at the top of Flag Map: tap a country to look inside, then tap one of its subdivisions.",
+    ],
+  },
+  {
+    date: "2027-01-01",
     title: "Flag Map, one tap away",
     items: [
       "A blue globe in the middle of the bottom bar opens Flag Map from anywhere in the app.",

@@ -1209,6 +1209,8 @@ const part: PackPart = {
 
   // ── Flag Map (FlagMapScreen): the map of the world's flags, the whole world ("The World": its first breadcrumb). Divisions without a name in the app's own lists, counties, towns and municipalities keep their official names. ──
   "The World": "Mondo",
+  "Tap a country to look inside": "Tocca un paese per esplorarlo",
+  "Keep going: tap a subdivision": "Continua: tocca una regione",
   "Up one level": "Sali di un livello",
   "Southern Patagonian Ice Field": "Campo di ghiaccio della Patagonia meridionale",
   "Bir Tawil": "Bir Tawil",
