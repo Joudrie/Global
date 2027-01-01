@@ -13,7 +13,7 @@ import { FLAG_WASH, bannerFlag, bannerSvg } from "./banners"
 import { renderProfileCard, canvasPng, shareOrSave, sizedSvg, svgUri } from "./card"
 import type { CardData } from "./card"
 
-export type CardPicture = { kind: "flag"; code: string } | { kind: "design"; design: string | Record<string, unknown> } | null
+export type CardPicture = { kind: "flag"; code: string } | { kind: "design"; design: string | Record<string, unknown> } | { kind: "image"; url: string } | null
 
 /** A LineIcon as standalone SVG text (drawn once, off screen). */
 function iconSvg(name: string, color: string): string {
@@ -40,9 +40,32 @@ async function flagPicture(code: string): Promise<string | null> {
   return png ?? null
 }
 
+/** Any other Codex flag's picture, as a data address the canvas can draw without
+ *  being tainted (an SVG sized, anything else read whole), or null. */
+async function imagePicture(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url)
+    if (!res.ok) return null
+    const blob = await res.blob()
+    if (blob.type.includes("svg")) {
+      const text = await blob.text()
+      const vb = text.match(/viewBox="([^"]+)"/)?.[1].trim().split(/[\s,]+/).map(Number)
+      const ratio = vb && vb.length === 4 && vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1.5
+      return svgUri(sizedSvg(text, 600, Math.round(600 / ratio)))
+    }
+    return await new Promise<string | null>(done => {
+      const r = new FileReader()
+      r.onload = () => done(typeof r.result === "string" ? r.result : null)
+      r.onerror = () => done(null)
+      r.readAsDataURL(blob)
+    })
+  } catch { return null }
+}
+
 async function pictureSrc(p: CardPicture): Promise<string | null> {
   if (!p) return null
   if (p.kind === "flag") return flagPicture(p.code)
+  if (p.kind === "image") return imagePicture(p.url)
   try { return await (await import("./designs")).designImage(p.design) } catch { return null }
 }
 

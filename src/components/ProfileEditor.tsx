@@ -25,12 +25,13 @@ import { shownName } from "../utils/megaName"
 
 // The Mega Codex picker loads only when a flag slot is tapped.
 const ProfileFlagsPicker = lazy(() => import("./ProfileFlagsPicker"))
+const PictureFlagPicker = lazy(() => import("./ProfileFlagsPicker").then(m => ({ default: m.PictureFlagPicker })))
 
 /* "Edit profile": name and username (passed in as `top`), then a preview of
    the banner and picture, "Your flags" (up to three flags from the Mega
    Codex, shown by your name: three slots, each opening the Codex's picker,
-   moved up and down or removed; src/profile/flags.ts), the picture (any country's flag or one of your
-   Flag Studio designs; no photo uploads), the banner (a flag-inspired preset
+   moved up and down or removed; src/profile/flags.ts), the picture (any country's flag, any other
+   flag of the Codex through the same picker, or one of your Flag Studio designs; no photo uploads), the banner (a flag-inspired preset
    on the site's tan, or any country's flag), the bio, and which designs show
    under Published flags. Every choice is saved on this device straight away;
    the bio when you press Save. A full-screen sheet with no ads, closed with
@@ -203,6 +204,16 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
   const bioBad = bioProblem(bio)
   const bioChanged = bioClean !== profile.bio
   const pictureFlag = profile.picture?.kind === "flag" ? profile.picture.code : null
+  const codexPicture = profile.picture?.kind === "codex" ? profile.picture.flag : null
+  const [pickingPicture, setPickingPicture] = useState(false)
+  /** A Codex flag as the picture: a country's is kept as a country (it shows on the public profile too). */
+  const pickPicture = (f: ProfileFlag | null) => {
+    const code = f?.key.startsWith("country:") ? f.key.slice(8) : null
+    if (!f) save({ picture: null })
+    else if (code && FLAGS.some(x => x.code === code)) save({ picture: { kind: "flag", code } })
+    else save({ picture: { kind: "codex", flag: f } })
+    setPickingPicture(false)
+  }
 
   // On <body>: the You tab's own transform would otherwise pin the sheet to the tab.
   return createPortal(
@@ -229,7 +240,7 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
           </Section>
         </div>
 
-        <Section title={t("Picture")} note={t("Any country’s flag, or one of your Flag Studio designs.")}
+        <Section title={t("Picture")} note={t("Any flag in the Codex, or one of your Flag Studio designs.")}
           action={profile.picture ? <SmallLink color={T.danger} onClick={() => save({ picture: null })}>{t("Remove")}</SmallLink> : undefined}>
           <div role="tablist" aria-label={t("Picture")} style={{ display: "flex", padding: 4, gap: 4, borderRadius: 12, background: T.surfaceHi, border: `1px solid ${T.line}` }}>
             {([["flag", t("Country flag")], ["design", t("My designs")]] as const).map(([id, label]) => {
@@ -244,7 +255,17 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
             })}
           </div>
           {tab === "flag" ? (
-            <FlagPicker chosen={pictureFlag} label="picture" onPick={code => save({ picture: { kind: "flag", code } })} />
+            <>
+              {codexPicture && (
+                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: 8, borderRadius: 10, background: T.surface, border: `2px solid ${T.text}` }}>
+                  <FlagThumb src={shownUrl(codexPicture.url)} />
+                  <span style={{ minWidth: 0, fontSize: 14, fontWeight: 600, lineHeight: 1.3, color: T.text, overflowWrap: "anywhere" }}>{shownName(codexPicture)}</span>
+                </div>
+              )}
+              <FlagPicker chosen={pictureFlag} label="picture" onPick={code => save({ picture: { kind: "flag", code } })} />
+              <SecondaryButton onClick={() => setPickingPicture(true)} style={{ height: 44, fontSize: 14 }}>{t("Search every flag in the Codex")}</SecondaryButton>
+              {codexPicture && publicOn && <p className="text-xs" style={{ margin: 0, color: T.muted, lineHeight: 1.6 }}>{t("Other players see your picture only when it’s a country’s flag or one of your designs.")}</p>}
+            </>
           ) : designs.length === 0 ? (
             <p className="text-xs" style={{ margin: 0, color: T.muted, lineHeight: 1.6 }}>{t("Save a design in Flag Studio and it can be your picture.")}</p>
           ) : (
@@ -350,6 +371,11 @@ export default function ProfileEditor({ onClose, publicOn, top, startAt }: {
       {picking && (
         <Suspense fallback={<div role="status" aria-busy="true" style={{ position: "fixed", inset: 0, zIndex: 2000, maxWidth: 720, margin: "0 auto", background: T.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, color: T.muted }}>{t("Loading flags…")}</div>}>
           <ProfileFlagsPicker chosen={profile.flags} onCancel={() => setPicking(false)} onDone={flags => { save({ flags }); setPicking(false) }} />
+        </Suspense>
+      )}
+      {pickingPicture && (
+        <Suspense fallback={<div role="status" aria-busy="true" style={{ position: "fixed", inset: 0, zIndex: 2000, maxWidth: 720, margin: "0 auto", background: T.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, color: T.muted }}>{t("Loading flags…")}</div>}>
+          <PictureFlagPicker chosenKey={codexPicture?.key ?? (pictureFlag ? `country:${pictureFlag}` : null)} onCancel={() => setPickingPicture(false)} onDone={pickPicture} />
         </Suspense>
       )}
     </div>,

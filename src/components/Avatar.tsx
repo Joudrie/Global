@@ -7,20 +7,23 @@ import type { Picture } from "../profile/local"
 import type { Snapshot } from "../utils/mergeProgress"
 import { studioDesigns } from "../profile/save"
 import { t } from "../i18n"
+import { shownUrl } from "../profile/flags"
 
-/* A profile picture in a circle: a country flag, a Flag Studio design (drawn
-   by src/profile/designs.ts, which loads only when a design is shown), or a
-   plain person icon. */
+/* A profile picture in a circle: a country flag, any other flag of the Codex
+   (its picture, "image"), a Flag Studio design (drawn by src/profile/designs.ts,
+   which loads only when a design is shown), or a plain person icon. */
 
 export type AvatarSource =
   | { kind: "flag"; code: string }
   | { kind: "design"; design: string | Record<string, unknown> }
+  | { kind: "image"; url: string }
   | null
 
 /** A saved picture as the avatar draws it (a design is looked up among the saved ones). */
 export function avatarFor(p: Picture | null, snap: Snapshot): AvatarSource {
   if (!p) return null
   if (p.kind === "flag") return p
+  if (p.kind === "codex") return { kind: "image", url: shownUrl(p.flag.url) }
   const d = studioDesigns(snap).find(x => x.id === p.id)
   return d ? { kind: "design", design: d } : null
 }
@@ -61,6 +64,7 @@ export default function Avatar({ source, size, ring = 0, label }: { source: Avat
       }}>
       {source?.kind === "flag" && <FlagImage code={source.code} style={fill} />}
       {source?.kind === "design" && <DesignImage design={source.design} style={fill} />}
+      {source?.kind === "image" && <img src={source.url} alt="" draggable={false} style={fill} />}
       {!source && <LineIcon name="profile" size={Math.round(size * 0.48)} color={T.muted} />}
     </span>
   )

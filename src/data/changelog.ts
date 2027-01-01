@@ -8,6 +8,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2027-01-01",
+    title: "Any flag as your profile picture",
+    items: [
+      "Your profile picture can now be any flag in the Codex: a state, a city, an identity flag and more. In Edit profile, under Picture, tap Search every flag in the Codex.",
+    ],
+  },
+  {
     date: "2026-12-31",
     title: "Flag Map: Antarctica gets a flag",
     items: [

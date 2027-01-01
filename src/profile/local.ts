@@ -25,7 +25,9 @@ export const MAX_PINNED = 3
 /** Flag Studio designs a profile can offer or show (the newest ones). */
 export const MAX_DESIGNS = 32
 
-export type Picture = { kind: "flag"; code: string } | { kind: "design"; id: string }
+/** A country's flag, a Flag Studio design, or any other flag of the Mega Codex ("codex": kept like
+ *  Your flags, ./flags.ts, so it draws without loading the Codex). */
+export type Picture = { kind: "flag"; code: string } | { kind: "design"; id: string } | { kind: "codex"; flag: ProfileFlag }
 
 export interface LocalProfile {
   picture: Picture | null
@@ -50,6 +52,10 @@ export function pictureOf(v: unknown): Picture | null {
   if (!isObj(v)) return null
   if (v.kind === "flag" && typeof v.code === "string" && FLAGS.some(f => f.code === v.code)) return { kind: "flag", code: v.code }
   if (v.kind === "design" && typeof v.id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(v.id)) return { kind: "design", id: v.id }
+  if (v.kind === "codex") {
+    const [f] = profileFlagsOf([v.flag])
+    return f ? { kind: "codex", flag: f } : null
+  }
   return null
 }
 
