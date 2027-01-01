@@ -1218,6 +1218,7 @@ const part: PackPart = {
   "Globe": "Globus",
   "Flag of {place}": "Flagge: {place}",
   "No flag on record": "Keine Flagge bekannt",
+  "Disputed. Both Morocco, which controls most of it, and the Sahrawi Arab Democratic Republic claim it.": "Umstritten. Marokko, das den größten Teil kontrolliert, und die Demokratische Arabische Republik Sahara beanspruchen es beide.",
   "Map data": "Kartendaten",
   "Flag image": "Flaggenbild",
   "Report a flag": "Flagge melden",

@@ -318991,5 +318991,16 @@
   "author": "Graham Bartram",
   "wikidata": "Q51",
   "via": "app"
+ },
+ "eh": {
+  "name": "Western Sahara",
+  "kind": "country",
+  "file": "flags/wm/flag-of-the-sahrawi-arab-democratic-republic.svg",
+  "w": 600,
+  "h": 300,
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Sahrawi_Arab_Democratic_Republic.svg",
+  "licence": "Public domain",
+  "wikidata": "Q6250",
+  "via": "app"
  }
 }

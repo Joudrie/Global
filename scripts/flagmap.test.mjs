@@ -2256,8 +2256,11 @@ dataTest('Africa on the first level: all 54 UN members and the territories, each
   for (const id of [...UN, 'sh', 'io', 'tf']) assert.ok(flag(id), `${id}: its flag`)
   // Réunion and Mayotte fly only the French tricolour.
   for (const id of ['re', 'yt']) assert.equal(flag(id), flag('fr'), id)
-  // Western Sahara (disputed) and Bir Tawil (claimed by no one) are plain land.
-  for (const id of ['eh', 'xb']) { assert.equal(flag(id), undefined, id); assert.equal(areas.find(a => a.p.id === id).p.k, undefined, id) }
+  // Bir Tawil (claimed by no one) is plain land; Western Sahara (disputed) is in the Sahrawi Arab Democratic
+  // Republic's flag, and its place card says it's disputed. Neither has divisions.
+  assert.equal(flag('xb'), undefined)
+  assert.equal(flag('eh'), 'flags/wm/flag-of-the-sahrawi-arab-democratic-republic.svg')
+  for (const id of ['eh', 'xb']) assert.equal(areas.find(a => a.p.id === id).p.k, undefined, id)
   const at = id => areas.find(a => a.p.id === id)
   // Western Sahara is one area, all of it (Laayoune, inland of Dakhla, and the east Morocco doesn't hold); Morocco stops at 27°40'N.
   for (const [lon, lat] of [[-13.2, 27.15], [-14.6, 23.4], [-9.5, 26.5]]) {
