@@ -51,6 +51,7 @@ export function publicRowOf(snap: Snapshot, encode: (design: Record<string, unkn
   }
   let picture: PublicPicture | null = null
   if (p.picture?.kind === "flag") picture = p.picture
+  // Any other Codex flag stays off the public profile: the server takes only a country or a design.
   else if (p.picture?.kind === "design") {
     const d = offered.find(x => x.id === (p.picture as { id: string }).id)
     const c = d && code(d)

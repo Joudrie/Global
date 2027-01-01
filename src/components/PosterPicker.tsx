@@ -171,6 +171,8 @@ export default function PosterPicker({ all, tags, index, initial, byKey, nameOf,
   const toggle = (f: MegaFlag) => {
     if (!f.key || isBlocked(f)) return
     if (set.has(f.key)) { setPicked(p => p.filter(k => k !== f.key)); setNote(""); return }
+    // One flag at most (the profile picture): a tap swaps it.
+    if (max === 1) { setPicked([f.key]); setNote(""); return }
     if (full) { setNote(fullNote ?? t("That's {max} flags, the most a poster holds.", { max: num(MAX_POSTER_FLAGS) })); return }
     setPicked(p => [...p, f.key!])
   }
