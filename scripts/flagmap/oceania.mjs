@@ -128,9 +128,10 @@ export const OCEANIA = [
   { id: 'ck', name: 'Cook Islands', gu: ['COK'], flag: 'Flag of the Cook Islands.svg' },
   { id: 'pf', name: 'French Polynesia', gu: ['PYF'], flag: 'Flag of French Polynesia.svg' },
   { id: 'pn', name: 'Pitcairn Islands', gu: ['PCN'], flag: 'Flag of the Pitcairn Islands.svg' },
-  // The far south: Bouvet Island is Norway's (like Svalbard), and Antarctica plain land.
+  // The far south: Bouvet Island is Norway's (like Svalbard). Antarctica flies Graham
+  // Bartram's 1996 flag, shown whole on its land (src/flagmap/fit.ts → WHOLE), no divisions.
   { id: 'bv', name: 'Bouvet Island', gu: ['BVT'], flag: 'Flag of Norway.svg', note: 'Norway' },
-  { id: 'aq', name: 'Antarctica', gu: ['ATA'], flag: null, adm1: () => false },
+  { id: 'aq', name: 'Antarctica', gu: ['ATA'], flag: 'Proposed flag of Antarctica (Graham Bartram).svg', adm1: () => false },
 ]
 
 /** Natural Earth admin 1 rows whose ISO code is wrong or shared, by their own

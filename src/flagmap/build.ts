@@ -9,7 +9,7 @@ import { feature, mesh } from "topojson-client"
 import { presimplify, simplify } from "topojson-simplify"
 import type { Topology, GeometryCollection } from "topojson-specification"
 import type { AreaData, AreaProps, Box, LayerData, Lod } from "./types"
-import { flagRects } from "./fit"
+import { fitOf, flagRects } from "./fit"
 import { bandOf } from "./bands"
 import { capOf, globeFlagRects, globeLod, layerFrame, mapToSphere } from "./globe"
 
@@ -159,7 +159,7 @@ export function buildLayer(topo: Topology, globe = false): Omit<LayerData, "key"
       // landmass; only a flag of stripes (bands.ts) is stretched to fill it. On a globe, each
       // landmass's flag is placed likewise in its own plane (globe.ts → globeFlagRects).
       flag: p.f && p.fa ? {
-        url: p.f, aspect: p.fa, rects: flagRects(polys, groups, p.fa, bandOf(p.f)), credit: p.fc ? [COMMONS_PAGE + p.fc[0], ...p.fc.slice(1)] : null,
+        url: p.f, aspect: p.fa, rects: flagRects(polys, groups, p.fa, fitOf(p.f, bandOf(p.f))), credit: p.fc ? [COMMONS_PAGE + p.fc[0], ...p.fc.slice(1)] : null,
         ...(globe ? { globe: globeFlagRects(polys, groups, p.fa, bandOf(p.f)) } : {}),
       } : null,
       polys: hit,

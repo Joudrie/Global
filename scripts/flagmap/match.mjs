@@ -1,7 +1,7 @@
 // Flag Map: pure helpers shared by the build scripts (flags.mjs, geo.mjs) and
 // the tests (scripts/flagmap.test.mjs). No network, no files.
 import { geoEqualEarthRaw } from 'd3-geo'
-import { flagRects } from '../../src/flagmap/fit.ts'
+import { fitOf, flagRects } from '../../src/flagmap/fit.ts'
 import { bandOf } from '../../src/flagmap/bands.ts'
 
 // ── The map's projection ─────────────────────────────────────────────────────
@@ -1005,7 +1005,7 @@ export function landmassGroups(boxes, gap = 0.04) {
  *  them out again from the shapes it draws, so the map files carry only the landmasses). */
 export function flagPlacement(polys, file, aspect, gap) {
   const groups = landmassGroups(polys.map(p => ringBox(p[0])), gap)
-  return { groups, rects: flagRects(polys, groups, aspect, bandOf(file)) }
+  return { groups, rects: flagRects(polys, groups, aspect, fitOf(file, bandOf(file))) }
 }
 
 // ── Commons file pages ───────────────────────────────────────────────────────

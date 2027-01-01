@@ -15,7 +15,7 @@ import {
   parsePrj, lccInverse, lv95Inverse, equalEarth, infoboxFlag, indexWikipedia, matchStatcanWikipedia, resolveAlts, canadaWanted,
 } from './flagmap/match.mjs'
 import { LEAVE_AT, leaveBase, leavesLevel, zoomFloor, isMouseWheel } from '../src/flagmap/zoom.ts'
-import { fitRect, flagRects, mainBox } from '../src/flagmap/fit.ts'
+import { fitOf, fitRect, flagRects, mainBox } from '../src/flagmap/fit.ts'
 import { bandOf } from '../src/flagmap/bands.ts'
 import { eeForward, eeInverse, toSphere, mapToSphere, pick, turnTo, wrap, rotation, rotate, onCut, projectionFor, PROJECTION_KEY, localForward, localInverse, localOf, globeFlagRects, layerFrame, eeScale, capsMeet, MAX_EDGE, MAX_CHORD, MAP_SCALE } from '../src/flagmap/globe.ts'
 import { buildLayer } from '../src/flagmap/build.ts'
@@ -419,7 +419,9 @@ test('flags on the globe: upright and centred on their main body in its own plan
       // A flag of stripes fills its box; any other keeps its proportions.
       if (!band) assert.ok(Math.abs(w / h - a.flag.aspect) < 1e-6, `${id} ${g}: the flag's own proportions`)
       // The plane's middle is near the rectangle's middle: the flag stands on the landmass's middle, upright.
-      assert.ok(Math.hypot(x + w / 2, y + h / 2) < 0.25 * Math.max(w, h), `${id} ${g}: centred (${x + w / 2}, ${y + h / 2} for ${w} × ${h})`)
+      // (Not Antarctica's: it spans every longitude, so its middle on the flat map, the plane's middle, is
+      // off the pole; its flag is centred on its land as the plane shows it.)
+      if (id !== 'aq') assert.ok(Math.hypot(x + w / 2, y + h / 2) < 0.25 * Math.max(w, h), `${id} ${g}: centred (${x + w / 2}, ${y + h / 2} for ${w} × ${h})`)
       assert.ok(Math.abs(lon0) <= 2 * Math.PI && Math.abs(lat0) <= Math.PI / 2)
     }
   }
@@ -2450,7 +2452,7 @@ dataTest("Japan: 47 prefectures (MLIT's, their union), then their 1,741 municipa
   assert.ok(flagged > 1400, `${flagged} municipalities in their flags`)
 })
 
-test('Oceania on the first level: every country and territory, each in its national flag; Antarctica plain', () => {
+test('Oceania on the first level: every country and territory, each in its national flag; Antarctica in Bartram\'s', () => {
   const areas = areasOf(geo('countries.json'))
   const at = id => areas.find(a => a.p.id === id)
   // The UN's 14 Oceanian members, the territories the app's own lists have, and the far south.
@@ -2463,8 +2465,9 @@ test('Oceania on the first level: every country and territory, each in its natio
   assert.equal(at('wf').p.f, at('fr').p.f)
   for (const id of ['cc', 'hm']) assert.equal(at(id).p.f, at('au').p.f, id)
   assert.equal(at('bv').p.f, at('no').p.f)
-  // Antarctica: one plain area, no flag, no divisions (no claim drawn).
-  assert.equal(at('aq').p.f, undefined)
+  // Antarctica: one area in Graham Bartram's 1996 flag, shown whole on the flat map (fit.ts → fitOf), no divisions (no claim drawn).
+  assert.equal(at('aq').p.f, 'flags/wm/proposed-flag-of-antarctica-graham-bartram.svg')
+  assert.equal(fitOf(at('aq').p.f, null), 'whole')
   assert.equal(at('aq').p.k, undefined)
   assert.ok(contains(at('aq'), 123.3, -75.1), 'Concordia Station, on the plateau')
   // Every capital in its country, the Pacific's on either side of 180° where they are.

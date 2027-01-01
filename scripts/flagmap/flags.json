@@ -318979,5 +318979,17 @@
   "author": "Bulawayo Zimbabwe COA.svg by LadyofHats , background…",
   "wikidata": "Q193250",
   "via": "Wikidata"
+ },
+ "aq": {
+  "name": "Antarctica",
+  "kind": "country",
+  "file": "flags/wm/proposed-flag-of-antarctica-graham-bartram.svg",
+  "w": 900,
+  "h": 600,
+  "commons": "https://commons.wikimedia.org/wiki/File:Proposed_flag_of_Antarctica_(Graham_Bartram).svg",
+  "licence": "Public domain",
+  "author": "Graham Bartram",
+  "wikidata": "Q51",
+  "via": "app"
  }
 }

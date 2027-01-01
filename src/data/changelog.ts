@@ -8,6 +8,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-31",
+    title: "Flag Map: Antarctica gets a flag",
+    items: [
+      "Antarctica on Flag Map now flies Graham Bartram's 1996 flag, a white map of the continent on blue, in place of plain land. Thanks to Sam for asking.",
+    ],
+  },
+  {
     date: "2026-12-16",
     title: "Support Globalio",
     items: [
