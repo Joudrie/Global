@@ -22,6 +22,18 @@ export type Box = [number, number, number, number] // minX, minY, maxX, maxY
 export type Rect = [number, number, number, number] // x, y, w, h
 /** A flag made only of horizontal ("h") or vertical ("v") stripes. */
 export type Band = "h" | "v"
+/** How a flag is fitted: stretched (a Band), shown whole ("whole") or covering its box (null). */
+export type Fit = Band | "whole" | null
+
+// Flags shown whole on the flat map instead: as big as fits in the box, centred,
+// so the rest of the land shows their edge colour (the engine clamps the texture).
+// Antarctica's (Graham Bartram's, a map of the continent on blue): covering the
+// flat map's thin strip it would show only a white sliver of its middle. On the
+// globe (globe.ts → globeFlagRects) it covers as usual: seen from above, the land
+// is about the flag's shape, and covering trims only blue.
+const WHOLE = new Set(["flags/wm/proposed-flag-of-antarctica-graham-bartram.svg", "cf/58e8943387ed1275.svg"])
+/** A flag's fit, by its file and its stripes (bands.ts → bandOf). */
+export const fitOf = (file: string, band: Band | null): Fit => WHOLE.has(file) ? "whole" : band
 type Pt = ArrayLike<number> // [x, y]
 type Poly = Pt[][] // outer ring, then holes
 
@@ -31,11 +43,12 @@ const BINS = 64
 
 /** The flag's rectangle [x, y, w, h] for a box: a flag of stripes (`band`)
  *  fills it exactly; any other keeps its proportions (`aspect`, width /
- *  height) and covers it, as small as it can be, centred. */
-export function fitRect(box: Box, aspect: number, band: Band | null = null): Rect {
+ *  height) and covers it, as small as it can be, centred ("whole": fits
+ *  inside it, as big as it can be, centred). */
+export function fitRect(box: Box, aspect: number, band: Fit = null): Rect {
   const w = box[2] - box[0], h = box[3] - box[1]
-  if (band && w > 0 && h > 0) return [box[0], box[1], w, h]
-  const fh = Math.max(h, w / aspect, 1e-6), fw = fh * aspect
+  if (band && band !== "whole" && w > 0 && h > 0) return [box[0], box[1], w, h]
+  const fh = band === "whole" ? Math.max(Math.min(h, w / aspect), 1e-6) : Math.max(h, w / aspect, 1e-6), fw = fh * aspect
   return [box[0] + (w - fw) / 2, box[1] + (h - fh) / 2, fw, fh]
 }
 
@@ -98,7 +111,7 @@ export function mainBox(polys: Poly[], trim = TRIM): Box {
 /** Each landmass's flag rectangle, for an area whose polygons (outer ring,
  *  then holes) are `polys` and belong to landmasses `groups` (0, 1, …), and
  *  whose flag is `aspect` wide for its height and made of stripes or not (`band`). */
-export function flagRects(polys: Poly[], groups: number[], aspect: number, band: Band | null = null, trim = TRIM): Rect[] {
+export function flagRects(polys: Poly[], groups: number[], aspect: number, band: Fit = null, trim = TRIM): Rect[] {
   const n = Math.max(0, ...groups.map(g => g + 1))
   const out: Rect[] = []
   for (let g = 0; g < n; g++) {
