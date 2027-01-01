@@ -30,9 +30,10 @@
 //     AFRICA_APP_CODE), which has many that Wikidata doesn't (Kenya's counties,
 //     Nigeria's states).
 //
-// Disputed places follow the app's own lists. Western Sahara has no entry or
-// flag of its own there (src/data/borders.ts: disputed, most of it held by
-// Morocco): it is one plain area, with no flag and no divisions, and Morocco's
+// Disputed places follow the app's own lists, with one exception: Western
+// Sahara (src/data/borders.ts: disputed, most of it held by Morocco) is one
+// area in the Sahrawi Arab Democratic Republic's flag, with no divisions, and
+// its place card says it's disputed (FlagMapScreen.tsx); Morocco's
 // divisions are its ten regions north of it (OCHA's, from Morocco's own
 // statistics office). Somaliland and Puntland are Somalia's; Bir Tawil, claimed
 // by neither Egypt nor Sudan, is plain land, like the Southern Patagonian Ice
@@ -307,7 +308,7 @@ export const AFRICA = [
   // Disputed, most of it held by Morocco (src/data/borders.ts): plain land, no
   // flag. Natural Earth draws the part Morocco holds in Morocco (`take`: its
   // land south of the border, the parallel 27°40'N, west of 8°40'W, is Western Sahara's).
-  { id: 'eh', name: 'Western Sahara', gu: ['SAH'], flag: null, adm1: () => false, take: { from: 'ma', box: [-20, 20, -8.6, 27 + 40 / 60] } },
+  { id: 'eh', name: 'Western Sahara', gu: ['SAH'], flag: 'Flag of the Sahrawi Arab Democratic Republic.svg', adm1: () => false, take: { from: 'ma', box: [-20, 20, -8.6, 27 + 40 / 60] } },
   { id: 'sd', name: 'Sudan', gu: ['SDN'], flag: 'Flag of Sudan.svg', cod: SUDAN },
   // Claimed by neither Egypt nor Sudan: plain land, no flag. No ISO code: "xb".
   { id: 'xb', name: 'Bir Tawil', gu: ['BRT'], flag: null, adm1: () => false },

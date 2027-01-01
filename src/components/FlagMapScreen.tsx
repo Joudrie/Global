@@ -431,6 +431,7 @@ function AreaCard({ card, onClose }: { card: CardInfo; onClose: () => void }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <h2 style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 17, margin: 0, lineHeight: 1.2, overflowWrap: "break-word", hyphens: "auto", WebkitHyphens: "auto" }}>{name}</h2>
         {!card.flag && <p style={{ color: T.muted, fontSize: 13, margin: "4px 0 0" }}>{rest ? t("Unincorporated area") : t("No flag on record")}</p>}
+        {card.id === "eh" && <p style={{ color: T.muted, fontSize: 13, margin: "4px 0 0", lineHeight: 1.4 }}>{t("Disputed. Both Morocco, which controls most of it, and the Sahrawi Arab Democratic Republic claim it.")}</p>}
         {/* One "Source": the flag's picture, its author and license, and the map's data. */}
         <SourceCredit lines={[...flagMapCreditLines(credit), { label: SOURCE_LABELS.mapData, text: source[0], href: source[1] }]} />
         {!rest && <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}

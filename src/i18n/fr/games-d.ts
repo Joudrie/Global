@@ -1266,6 +1266,7 @@ const part: PackPart = {
   "Globe": "Globe",
   "Flag of {place}": "Drapeau : {place}",
   "No flag on record": "Aucun drapeau connu",
+  "Disputed. Both Morocco, which controls most of it, and the Sahrawi Arab Democratic Republic claim it.": "Territoire disputé. Le Maroc, qui en contrôle la majeure partie, et la République arabe sahraouie démocratique le revendiquent tous deux.",
   "Map data": "Données cartographiques",
   "Flag image": "Image du drapeau",
   "Report a flag": "Signaler un drapeau",
