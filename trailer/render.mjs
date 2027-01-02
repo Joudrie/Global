@@ -4,6 +4,7 @@
 //   node trailer/render.mjs --stills 2,6,12      PNGs of those seconds (no video)
 //   --page reel                                  trailer/reel.html instead (the Instagram Reel)
 //   --audio trailer/out/voice.wav                puts a soundtrack on the video
+//   --query silent                               extra settings for the page (reel.html: the cut with no voice)
 //   --jobs 4                                     records with four browsers at once (one per core)
 //   --fps 60 (default)  --scale 0.5 (a quick half-size preview)  --from 9 --to 14 (part of it)
 import { createServer } from "node:http"
@@ -42,7 +43,7 @@ async function open() {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })
   page.on("pageerror", e => console.error("page error:", e.message))
   page.on("console", m => { if (m.type() === "warning" && !m.text().includes("GL Driver Message")) console.log(m.text()) })
-  await page.goto(`http://localhost:${port}/trailer/${PAGE}.html?w=${W}&h=${H}&still`)
+  await page.goto(`http://localhost:${port}/trailer/${PAGE}.html?w=${W}&h=${H}&still&${arg("query", "")}`)
   await page.waitForFunction("window.ready === true", null, { timeout: 180000 })
   const frame = (t, type) => page.evaluate(async ([t, type]) => { await window.prepare?.(t); window.draw(t); return document.getElementById("c").toDataURL(type, 0.95).split(",")[1] }, [t, type])
   return { browser, page, frame }

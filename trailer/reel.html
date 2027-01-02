@@ -6,7 +6,7 @@
      window.draw(seconds) paints one frame (trailer/render.mjs --page reel records them).
      To make it: prep.mjs, prep-reel.mjs, reel-voice.sh <memo>, then
      node trailer/render.mjs --page reel --jobs 4 --audio trailer/out/reel-voice.wav --crf 16
-     ?w=1080&h=1920 sets the frame; ?t=4 shows one moment; with neither it plays. -->
+     ?silent: the cut with no voice (render.mjs --query silent, no --audio). ?w=1080&h=1920 sets the frame; ?t=4 shows one moment; with neither it plays. -->
 <html>
 <head>
 <meta charset="utf-8">
@@ -52,6 +52,8 @@ const T = {
   end: V.done + 2,
 }
 const CAPTIONS = [[V.so + 0.58, T.dive2[0] + 0.1, "every province"], [V.town, T.near[0] + 0.06, "every town"]]
+// Without the voice (?silent), the globe needs its own words.
+if (q.has("silent")) CAPTIONS.unshift([0.12, T.dive1[0] + 0.1, "every country"])
 
 // ───────── helpers ─────────
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
