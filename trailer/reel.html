@@ -33,24 +33,25 @@ const SEA = [0.924, 0.879, 0.791], LAND = [0.784, 0.659, 0.471], INK = [0.29, 0.
 // times are where each word is heard (its first loud moment), measured from the recording.
 const V = { yo: 0.38, whats: 0.74, built: 1.7, website: 2.04, every: 3.1, world: 4.06, so: 4.72, province: 6.34,
   town: 7.24, you: 8.14, honestly: 9.1, cool: 9.76, check: 10.3, out: 10.5, link: 10.9, bio: 11.6, google: 12.68, globalio: 13.06, done: 13.78 }
+// Everything below hangs on those words: for a new recording, change V (and reel-voice.sh's cut) and nothing else.
 const T = {
-  snap: [0.2, 0.62],                     // the globe, too big for the frame, drops into it on "Yo"
-  spin: [-0.35, V.world],                // it spins, slowing, and stops on Brazil on "world"
-  wind: [4.34, 4.62],                    // a short step back…
-  dive1: [4.62, 5.14],                   // …and into Brazil
-  states: [5.0, V.province - 0.2],       // its states pop in, the last one landing on "province"
-  ease1: [5.14, V.province],             // the camera opens up with the wave
-  dive2: [6.8, V.town],                  // into São Paulo, arriving on "town"
-  towns: [V.town - 0.05, V.you - 0.08],  // its towns ripple in
+  snap: [V.yo - 0.18, V.yo + 0.24],          // the globe, too big for the frame, drops into it on "Yo"
+  spin: [-0.35, V.world],                    // it spins, slowing, and stops on Brazil on "world"
+  wind: [V.so - 0.38, V.so - 0.1],           // a short step back…
+  dive1: [V.so - 0.1, V.so + 0.42],          // …and into Brazil
+  states: [V.so + 0.28, V.province - 0.2],   // its states pop in, the last one landing on "province"
+  ease1: [V.so + 0.42, V.province],          // the camera opens up with the wave
+  dive2: [V.town - 0.44, V.town],            // into São Paulo, arriving on "town"
+  towns: [V.town - 0.05, V.you - 0.08],      // its towns ripple in
   ease2: [V.town, V.you],
-  near: [8.62, V.honestly],              // towards one town…
-  close: [9.4, V.cool],                  // …right up to it on "cool"
-  nudge: [V.check - 0.16, V.check + 0.06], // and in again on "Check it out", till its flag fills the frame
-  away: [10.78, V.bio],                  // all the way back out to the globe
-  whirl: [11.3, V.google],               // which spins round to the logo's side, shrinking into its place
+  near: [V.honestly - 0.48, V.honestly],     // towards one town, the city of São Paulo…
+  close: [V.cool - 0.36, V.cool],            // …right up to it on "cool"
+  nudge: [V.check - 0.16, V.check + 0.06],   // a last push on "Check it out", as its whole flag springs out of it
+  away: [V.link - 0.12, V.bio],              // all the way back out to the globe
+  whirl: [V.bio - 0.3, V.google],            // which spins round to the logo's side, shrinking into its place
   end: V.done + 2,
 }
-const CAPTIONS = [[5.3, T.dive2[0] + 0.1, "every province"], [V.town, T.near[0] + 0.06, "every town"]]
+const CAPTIONS = [[V.so + 0.58, T.dive2[0] + 0.1, "every province"], [V.town, T.near[0] + 0.06, "every town"]]
 
 // ───────── helpers ─────────
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -67,21 +68,19 @@ const RAD = Math.PI / 180
 // ───────── data ─────────
 const data = await (await fetch("./.cache/reel.json")).json()
 const bin = await (await fetch("./.cache/reel.bin")).arrayBuffer()
-const TOWN = "br3504602" // Bady Bassitt: a butterfly (the town was once called Borboleta, "butterfly")
+const TOWN = "br3550308" // the city of São Paulo
 const levels = [data.world, data.first, data.towns]
 const country = data.world.areas.find(a => a.id === data.cc), division = data.first.areas.find(a => a.id === data.div), town = data.towns.areas.find(a => a.id === TOWN)
 
 const load = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src })
-/** A flag as a picture at most `px` wide (an SVG is drawn at that size, so it's sharp), less `trim` of it at each
- *  edge: a file's thin outline would otherwise stretch into a bar where the land goes past the flag. */
-async function flag(src, px, trim = 0) {
+/** A flag as a picture at most `px` wide (an SVG is drawn at that size, so it's sharp). */
+async function flag(src, px) {
   const im = await load(src)
   if (!im) { console.warn("no flag", src); return null }
   const a = im.naturalWidth / im.naturalHeight || 1.5, w = src.endsWith(".svg") ? px : Math.min(px, im.naturalWidth)
   const c = new OffscreenCanvas(w, Math.max(1, Math.round(w / a))), x = c.getContext("2d")
   x.imageSmoothingQuality = "high"
-  const tx = c.width * trim, ty = c.height * trim
-  x.drawImage(im, -tx, -ty, c.width + 2 * tx, c.height + 2 * ty)
+  x.drawImage(im, 0, 0, c.width, c.height)
   return c
 }
 const townSvg = (await fetch("./.cache/town.svg")).ok // its flag full size (prep-reel.mjs)
@@ -186,8 +185,9 @@ const sizeOf = a => a === town ? 2048 : a === division || a === country ? 1400 :
   : data.towns.areas.includes(a) ? (beside(a, town, 0.012) ? 500 : 240) : beside(a, country, 0.7) ? 640 : Math.max(a.w, a.h) > 60 ? 360 : 128
 const srcOf = a => a === town && townSvg ? "./.cache/town.svg" : a.f.startsWith("flagmap/f/") && data.towns.areas.includes(a) ? "./.cache/f/" + a.f.split("/").pop() : "../public/" + a.f
 await Promise.all(levels.flatMap(L => L.areas).map(async a => {
-  const pic = a.f ? await flag(srcOf(a), sizeOf(a), a === town ? 0.012 : 0) : null
+  const pic = a.f ? await flag(srcOf(a), sizeOf(a)) : null
   a.tex = pic ? texture(pic) : bare
+  if (a === town) a.pic = pic
   a.reach = Math.hypot(a.w, a.h) / 2000 * 1.25 // about how far it goes from its middle (radians)
 }))
 
@@ -228,7 +228,7 @@ LOGO.x = (W - LOGO.size) / 2; LOGO.gx = LOGO.x + LOGO.size * 248.5 / 512; LOGO.g
 const G = at(data.frames.country, 488 * U)
 const B = at([data.frames.country[0], data.frames.country[1] - 0.02], wide(0.86, data.frames.country[2])) // all of Brazil, under the caption
 const S = at(data.frames.division, wide(0.95, data.frames.division[2]))
-const C = at([town.lon, town.lat], wide(1.0, town.w / 2000))
+const C = at([town.lon, town.lat], Math.min(W * 0.95 / town.w, 1180 * U / town.h) * 1000) // the town fills the clear part of the frame
 /** A zoom from a in to b: b's point slides to the middle in a straight line on the screen. */
 function zoom(a, b, e) {
   const r = Math.exp(lerp(Math.log(a.r), Math.log(b.r), e)), f = (1 - e) * a.r / r
@@ -237,7 +237,7 @@ function zoom(a, b, e) {
 /** The spin dwells on land and rushes over the empty Pacific (around 150° W): the way the globe faces for an even turn `s`. */
 const facing = s => s + 0.6 * Math.sin(s - 210 * RAD)
 const SPIN_END = (() => { let a = 210 * RAD, b = 390 * RAD; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (facing(m) < G.lon + 2 * Math.PI) a = m; else b = m } return a })()
-const CHECK = 1.42 // how much closer "Check it out" goes
+const CHECK = 1.15 // how much closer "Check it out" goes
 const times = (v, k) => ({ ...v, r: v.r * k })
 function camera(t) {
   let v
@@ -252,8 +252,8 @@ function camera(t) {
   else if (t < T.dive2[0]) v = times(B, lerp(1.45, 1, inOut(span(t, T.ease1), 2)) * (1 + 0.05 * knock(t, V.province)))
   else if (t < T.ease2[0]) v = zoom(B, times(S, 1.6), inOut(span(t, T.dive2), 4))
   else if (t < T.near[0]) v = times(S, lerp(1.6, 1, inOut(span(t, T.ease2), 2)) * (1 + 0.05 * knock(t, V.you - 0.05)))
-  else if (t < T.close[0]) v = times(zoom(S, times(C, 0.2), inOut(span(t, T.near), 3)), 1 + 0.06 * knock(t, V.honestly))
-  else if (t < T.away[0]) v = times(C, Math.exp(lerp(Math.log(0.2), Math.log(0.95), inOut(span(t, T.close), 4))) * lerp(1, CHECK, inOut(span(t, T.nudge), 2)) * (1 + 0.05 * knock(t, V.cool) + 0.05 * knock(t, V.check + 0.04)))
+  else if (t < T.close[0]) v = times(zoom(S, times(C, 0.3), inOut(span(t, T.near), 3)), 1 + 0.06 * knock(t, V.honestly))
+  else if (t < T.away[0]) v = times(C, Math.exp(lerp(Math.log(0.3), Math.log(0.95), inOut(span(t, T.close), 4))) * lerp(1, CHECK, inOut(span(t, T.nudge), 2)) * (1 + 0.05 * knock(t, V.cool) + 0.05 * knock(t, V.check + 0.04)))
   else {
     // Out to the globe, already turning; then round to the side the logo shows, into the logo's place.
     const g = at([division.lon, division.lat], G.r), out = zoom(g, times(C, 0.95 * CHECK), 1 - inOut(span(t, T.away), 4))
@@ -370,6 +370,18 @@ function pill(t, a, b, text, y, px, fillWith = PAPER, ink = TEXT) {
     ctx.fillStyle = ink; ctx.fillText(text, 0, px * 0.27 * U)
   })
 }
+/** The town's whole flag (its shape shows only part of it): springs out on "Check", and is gone as the camera leaves. */
+function drawFlag(t) {
+  const s = pop((t - V.check + 0.06) / 0.5, 1.2) * (1 - Math.pow(span(t, [T.away[0] - 0.02, T.away[0] + 0.14]), 2)), pic = town.pic
+  if (t < V.check - 0.06 || s <= 0 || !pic) return
+  const w = 1000 * U, h = w * pic.height / pic.width
+  scaled(W / 2, MID, s, () => {
+    ctx.shadowColor = "rgba(18,36,38,0.5)"; ctx.shadowBlur = 60 * U; ctx.shadowOffsetY = 18 * U
+    ctx.fillStyle = "#fff"; ctx.fillRect(-w / 2, -h / 2, w, h)
+    ctx.shadowColor = "transparent"; ctx.imageSmoothingQuality = "high"
+    ctx.drawImage(pic, -w / 2, -h / 2, w, h)
+  })
+}
 function drawEnd(t) {
   ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H)
   scaled(LOGO.gx, LOGO.gy, 1 + 0.16 * knock(t, V.google - 0.02, 0.6), () => { ctx.imageSmoothingQuality = "high"; ctx.drawImage(logo, LOGO.x - LOGO.gx, LOGO.y - LOGO.gy, LOGO.size, LOGO.size) })
@@ -388,7 +400,8 @@ window.draw = t => {
   if (t >= V.google) return drawEnd(t)
   drawGlobe(t)
   for (const [a, b, text] of CAPTIONS) pill(t, a, b, text, 360, 96)
-  pill(t, V.cool - 0.02, T.away[0] + 0.1, town.n, 1440, 96)
+  drawFlag(t)
+  pill(t, V.cool - 0.02, T.away[0] + 0.1, town.n, 1420, 96)
 }
 window.ready = true
 if (q.has("t")) window.draw(+q.get("t"))

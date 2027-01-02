@@ -57,11 +57,11 @@ const json = {
 }
 await writeFile(new URL("reel.bin", OUT), Buffer.concat(chunks))
 await writeFile(new URL("reel.json", OUT), JSON.stringify(json))
-// The one town the Reel goes right up to, Bady Bassitt: its flag full size (public domain; the map's copy is 500 px wide).
-const TOWN = "https://upload.wikimedia.org/wikipedia/commons/0/0d/Bandeira_BadyBassit_SaoPaulo_Brasil.svg"
+// The one town the Reel goes right up to, the city of São Paulo: its flag full size (public domain; the map's copy is 500 px wide).
+const TOWN = "https://commons.wikimedia.org/wiki/Special:FilePath/Bandeira_da_cidade_de_S%C3%A3o_Paulo.svg"
 const svg = await fetch(TOWN, { headers: { "user-agent": "flag-video-script/1.0" } }).then(r => r.ok ? r.text() : "").catch(() => "")
 if (svg.includes("<svg")) await writeFile(new URL("town.svg", OUT), svg)
-else console.warn("Commons didn't give Bady Bassitt's flag (too many requests? try again in ten minutes): the Reel will use the map's 500 px copy")
+else console.warn("Commons didn't give São Paulo's flag (too many requests? try again in ten minutes): the Reel will use the map's 500 px copy")
 
 for (const k of ["world", "first", "towns"]) console.log(k, json[k].areas.length, "areas,", json[k].idx[1] / 3, "triangles,", json[k].lineIdx[1] / 6, "border pieces")
 console.log("bin", (at / 1e6).toFixed(1), "MB", JSON.stringify(json.frames))
