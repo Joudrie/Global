@@ -1,0 +1,396 @@
+<!doctype html>
+<!-- The Flag Map Reel (Instagram, 9:16, about 16 s), timed to Sean's voice memo: the
+     globe spins and stops on Brazil, its states pop in, then São Paulo's towns, one
+     town up close, and the end card. The whole map is one sphere, cut by the app's own
+     globe code (trailer/prep-reel.mjs), so every zoom is one continuous move.
+     window.draw(seconds) paints one frame (trailer/render.mjs --page reel records them).
+     To make it: prep.mjs, prep-reel.mjs, reel-voice.sh <memo>, then
+     node trailer/render.mjs --page reel --jobs 4 --audio trailer/out/reel-voice.wav --crf 16
+     ?w=1080&h=1920 sets the frame; ?t=4 shows one moment; with neither it plays. -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=block">
+<style>html,body{margin:0;background:#111}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+const q = new URLSearchParams(location.search)
+const W = +(q.get("w") ?? 1080), H = +(q.get("h") ?? 1920)
+const U = W / 1080 // one design pixel
+const canvas = document.getElementById("c")
+canvas.width = W; canvas.height = H
+const ctx = canvas.getContext("2d")
+
+// The site's colours (src/ui/tokens.ts) and the map's (src/flagmap/engine.ts).
+const PAPER = "#FBF4E4", TEXT = "#1F3A3C", LINE = "#DDCEAF", ON = "#FFFCF4"
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+const SEA = [0.924, 0.879, 0.791], LAND = [0.784, 0.659, 0.471], INK = [0.29, 0.196, 0.071]
+
+// ───────── timeline (seconds) ─────────
+// The voice: the memo from 2.68 s on, so a word at 6.34 here is at 9.02 in the memo. The
+// times are where each word is heard (its first loud moment), measured from the recording.
+const V = { yo: 0.38, whats: 0.74, built: 1.7, website: 2.04, every: 3.1, world: 4.06, so: 4.72, province: 6.34,
+  town: 7.24, you: 8.14, honestly: 9.1, cool: 9.76, check: 10.3, out: 10.5, link: 10.9, bio: 11.6, google: 12.68, globalio: 13.06, done: 13.78 }
+const T = {
+  snap: [0.2, 0.62],                     // the globe, too big for the frame, drops into it on "Yo"
+  spin: [-0.35, V.world],                // it spins, slowing, and stops on Brazil on "world"
+  wind: [4.34, 4.62],                    // a short step back…
+  dive1: [4.62, 5.14],                   // …and into Brazil
+  states: [5.0, V.province - 0.2],       // its states pop in, the last one landing on "province"
+  ease1: [5.14, V.province],             // the camera opens up with the wave
+  dive2: [6.8, V.town],                  // into São Paulo, arriving on "town"
+  towns: [V.town - 0.05, V.you - 0.08],  // its towns ripple in
+  ease2: [V.town, V.you],
+  near: [8.62, V.honestly],              // towards one town…
+  close: [9.4, V.cool],                  // …right up to it on "cool"
+  nudge: [V.check - 0.16, V.check + 0.06], // and in again on "Check it out", till its flag fills the frame
+  away: [10.78, V.bio],                  // all the way back out to the globe
+  whirl: [11.3, V.google],               // which spins round to the logo's side, shrinking into its place
+  end: V.done + 2,
+}
+const CAPTIONS = [[5.3, T.dive2[0] + 0.1, "every province"], [V.town, T.near[0] + 0.06, "every town"]]
+
+// ───────── helpers ─────────
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const span = (t, [a, b]) => clamp((t - a) / (b - a))
+const lerp = (a, b, e) => a + (b - a) * e
+const inOut = (e, p = 3) => e < 0.5 ? Math.pow(2, p - 1) * Math.pow(e, p) : 1 - Math.pow(2 - 2 * e, p) / 2
+const easeOut = (e, p = 3) => 1 - Math.pow(1 - e, p)
+/** A pop: from nothing past full size and back, settling (u: 0 → 1 over the pop). */
+const pop = (u, over = 1) => u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.exp(-6.4 * u) * (Math.cos(9.6 * u) * (1 - u * u)) * (u > 0.164 ? over : 1)
+/** A knock on a beat: 0, quickly up to 1, then a damped swing back to 0. */
+const knock = (t, at, len = 0.5) => { const u = (t - at) / len; return u <= 0 || u >= 1 ? 0 : Math.exp(-4.5 * u) * Math.sin(Math.min(1, u * 5) * Math.PI / 2) * Math.cos(Math.max(0, u - 0.2) * 9) * (1 - u) }
+const RAD = Math.PI / 180
+
+// ───────── data ─────────
+const data = await (await fetch("./.cache/reel.json")).json()
+const bin = await (await fetch("./.cache/reel.bin")).arrayBuffer()
+const TOWN = "br3504602" // Bady Bassitt: a butterfly (the town was once called Borboleta, "butterfly")
+const levels = [data.world, data.first, data.towns]
+const country = data.world.areas.find(a => a.id === data.cc), division = data.first.areas.find(a => a.id === data.div), town = data.towns.areas.find(a => a.id === TOWN)
+
+const load = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src })
+/** A flag as a picture at most `px` wide (an SVG is drawn at that size, so it's sharp). */
+async function flag(src, px) {
+  const im = await load(src)
+  if (!im) { console.warn("no flag", src); return null }
+  const a = im.naturalWidth / im.naturalHeight || 1.5, w = src.endsWith(".svg") ? px : Math.min(px, im.naturalWidth)
+  const c = new OffscreenCanvas(w, Math.max(1, Math.round(w / a))), x = c.getContext("2d")
+  x.imageSmoothingQuality = "high"
+  x.drawImage(im, 0, 0, c.width, c.height)
+  return c
+}
+const townSvg = (await fetch("./.cache/town.svg")).ok // its flag full size (prep-reel.mjs)
+const logo = await load("../public/icon-512.png")
+await Promise.all([800, 700].map(w => document.fonts.load(`${w} ${64 * U}px "Playfair Display"`)))
+
+// ───────── WebGL ─────────
+const glCanvas = new OffscreenCanvas(W, H)
+const gl = glCanvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true })
+gl.getExtension("EXT_color_buffer_float")
+const aniso = gl.getExtension("EXT_texture_filter_anisotropic")
+function program(vs, fs) {
+  const p = gl.createProgram()
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type)
+    gl.shaderSource(s, "#version 300 es\nprecision highp float;\n" + src); gl.compileShader(s)
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s))
+    gl.attachShader(p, s)
+  }
+  gl.linkProgram(p)
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
+  const u = {}
+  for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n) }
+  return { p, u }
+}
+const QUAD = `void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0); }`
+// Everything behind the land: the backdrop, the glow round the globe, its sea (darker towards the rim),
+// and the end card's paper, which opens as a circle from behind the globe.
+const sky = program(QUAD, `
+uniform vec2 u_mid; uniform float u_r, u_iris, u_glow, u_unit;
+uniform vec3 u_in, u_out, u_halo, u_sea, u_paper;
+out vec4 o;
+void main() {
+  vec2 p = gl_FragCoord.xy - u_mid;
+  float px = length(p), d = px / u_r, e = (px - u_r) / u_unit;
+  vec3 c = mix(u_in, u_out, smoothstep(300.0, 1250.0, px / u_unit));
+  float g = e > 0.0 ? 0.62 * exp(-e / 26.0) + 0.42 * exp(-e / 120.0) : 1.0;
+  c = mix(c, u_halo, clamp(g * u_glow, 0.0, 1.0));
+  c = mix(c, u_paper, clamp(u_iris - px + 0.5, 0.0, 1.0));
+  float k = 1.0 - sqrt(max(0.0, 1.0 - d * d));
+  o = vec4(mix(c, u_sea * (1.0 - 0.3 * k * k), clamp(u_r - px + 0.5, 0.0, 1.0)), 1.0);
+}`)
+// An area: its middle (u_mid, px) plus its own points turned, scaled (the pop) and sized to the globe.
+const PLACE = `
+uniform mat3 u_rot; uniform vec3 u_o; uniform vec2 u_half, u_shift; uniform float u_r, u_s;
+vec3 place(vec3 d) { vec3 v = u_rot * d * u_s; return vec3(u_o.xy + v.xy * u_r, u_o.z + v.z); }
+vec4 clip(vec2 p) { return vec4((p + u_shift) / u_half, 0.0, 1.0); }`
+const fill = program(`${PLACE}
+layout(location = 0) in vec2 a_uv; layout(location = 1) in vec3 a_d;
+out vec2 v_uv; out vec3 v_n;
+void main() { vec3 p = place(a_d); v_uv = a_uv; v_n = vec3(p.xy / u_r, p.z); gl_Position = clip(p.xy); }`, `
+in vec2 v_uv; in vec3 v_n;
+uniform sampler2D u_tex; uniform vec3 u_sea; uniform float u_dim, u_white, u_alpha;
+out vec4 o;
+void main() {
+  if (v_n.z < 0.0) discard;
+  vec3 c = texture(u_tex, v_uv).rgb;
+  c = mix(mix(c, u_sea, u_dim), vec3(1.0), u_white);
+  float k = 1.0 - v_n.z;
+  o = vec4(c * (1.0 - 0.42 * k * k), 1.0) * u_alpha;
+}`)
+const line = program(`${PLACE}
+layout(location = 0) in vec3 a_a; layout(location = 1) in vec3 a_b; layout(location = 2) in vec2 a_c;
+uniform float u_w; out float v_z;
+void main() {
+  vec3 a = place(a_a), b = place(a_b);
+  vec2 t = b.xy - a.xy; float l = length(t); t = l > 1e-5 ? t / l : vec2(1.0, 0.0);
+  vec3 p = a_c.y > 0.5 ? b : a; v_z = p.z;
+  gl_Position = clip(p.xy + vec2(-t.y, t.x) * a_c.x * u_w + t * (a_c.y * 2.0 - 1.0) * u_w * 0.6);
+}`, `
+in float v_z; uniform vec4 u_color; out vec4 o;
+void main() { if (v_z < 0.0) discard; o = u_color; }`)
+const add = program(QUAD, `uniform sampler2D u_tex; uniform float u_k; out vec4 o; void main() { o = texelFetch(u_tex, ivec2(gl_FragCoord.xy), 0) * u_k; }`)
+
+const buffer = (target, [from, n], Type) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, new Type(bin, from, n), gl.STATIC_DRAW); return b }
+for (const L of levels) {
+  L.fill = gl.createVertexArray(); gl.bindVertexArray(L.fill)
+  buffer(gl.ARRAY_BUFFER, L.pos, Float32Array)
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 20, 0)
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 20, 8)
+  buffer(gl.ELEMENT_ARRAY_BUFFER, L.idx, Uint32Array)
+  L.edge = gl.createVertexArray(); gl.bindVertexArray(L.edge)
+  buffer(gl.ARRAY_BUFFER, L.line, Float32Array)
+  for (const [i, n, at] of [[0, 3, 0], [1, 3, 12], [2, 2, 24]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, at) }
+  buffer(gl.ELEMENT_ARRAY_BUFFER, L.lineIdx, Uint32Array)
+}
+gl.bindVertexArray(null)
+function texture(pic) {
+  const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x)
+  if (pic) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic)
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([...LAND.map(v => v * 255), 255]))
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4)
+  gl.generateMipmap(gl.TEXTURE_2D)
+  return x
+}
+const bare = texture(null)
+// Each flag only as big as the Reel ever shows it.
+const beside = (a, b, d) => Math.abs(a.lon - b.lon) < d && Math.abs(a.lat - b.lat) < d
+const sizeOf = a => a === town ? 2048 : a === division || a === country ? 1400 : data.first.areas.includes(a) ? 700
+  : data.towns.areas.includes(a) ? (beside(a, town, 0.012) ? 500 : 240) : beside(a, country, 0.7) ? 640 : Math.max(a.w, a.h) > 60 ? 360 : 128
+const srcOf = a => a === town && townSvg ? "./.cache/town.svg" : a.f.startsWith("flagmap/f/") && data.towns.areas.includes(a) ? "./.cache/f/" + a.f.split("/").pop() : "../public/" + a.f
+await Promise.all(levels.flatMap(L => L.areas).map(async a => {
+  const pic = a.f ? await flag(srcOf(a), sizeOf(a)) : null
+  a.tex = pic ? texture(pic) : bare
+  a.reach = Math.hypot(a.w, a.h) / 2000 * 1.25 // about how far it goes from its middle (radians)
+}))
+
+// The frame is drawn with 4x antialiasing, several times over while things move fast (motion blur), and averaged.
+const many = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, many)
+{ const b = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, gl.RGBA8, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, b) }
+function target(format) {
+  const x = gl.createTexture(), f = gl.createFramebuffer()
+  gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, format, W, H)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0)
+  return { x, f }
+}
+const one = target(gl.RGBA8), sum = target(gl.RGBA16F)
+
+// ───────── when each flag pops in ─────────
+const gap = (a, lon, lat) => Math.hypot((a.lon - lon) * Math.cos(lat), a.lat - lat)
+{ // The states one by one, nearest the middle first.
+  const [lon, lat] = data.frames.country, list = data.first.areas.slice().sort((a, b) => gap(a, lon, lat) - gap(b, lon, lat))
+  list.forEach((a, i) => { a.at = lerp(...T.states, Math.pow(i / (list.length - 1), 0.9)); a.len = 0.46 })
+  data.first.order = list
+}
+{ // The towns as a ripple: by distance, a little uneven so it reads as a wave and not a ring.
+  const [lon, lat] = data.frames.division, far = Math.max(...data.towns.areas.map(a => gap(a, lon, lat)))
+  data.towns.areas.forEach((a, i) => { a.at = lerp(...T.towns, clamp(Math.pow(gap(a, lon, lat) / far, 0.85) + ((i * 0.618) % 1 - 0.5) * 0.05)); a.len = 0.4 })
+  data.towns.order = data.towns.areas.slice().sort((a, b) => a.at - b.at)
+}
+data.world.order = data.world.areas
+
+// ───────── camera ─────────
+// The point of the globe facing us (lon, lat) and its radius in px. The globe's middle stays put,
+// in the middle of the part of the frame Instagram leaves clear (15% to 80% down).
+const MID = H * 0.475
+const at = ([lon, lat], r) => ({ lon, lat, r })
+const wide = (w, hw) => (W * w) / 2 / hw // the radius that shows `hw` radians either side across w of the frame
+const LOGO = { size: 820 * U, y: 145 * U }
+LOGO.x = (W - LOGO.size) / 2; LOGO.gx = LOGO.x + LOGO.size * 248.5 / 512; LOGO.gy = LOGO.y + LOGO.size * 264.5 / 512; LOGO.r = LOGO.size * 146 / 512
+const G = at(data.frames.country, 488 * U)
+const B = at([data.frames.country[0], data.frames.country[1] - 0.02], wide(0.86, data.frames.country[2])) // all of Brazil, under the caption
+const S = at(data.frames.division, wide(0.95, data.frames.division[2]))
+const C = at([town.lon, town.lat], wide(1.0, town.w / 2000))
+/** A zoom from a in to b: b's point slides to the middle in a straight line on the screen. */
+function zoom(a, b, e) {
+  const r = Math.exp(lerp(Math.log(a.r), Math.log(b.r), e)), f = (1 - e) * a.r / r
+  return { lon: lerp(b.lon, a.lon, f), lat: lerp(b.lat, a.lat, f), r }
+}
+/** The spin dwells on land and rushes over the empty Pacific (around 150° W): the way the globe faces for an even turn `s`. */
+const facing = s => s + 0.6 * Math.sin(s - 210 * RAD)
+const SPIN_END = (() => { let a = 210 * RAD, b = 390 * RAD; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (facing(m) < G.lon + 2 * Math.PI) a = m; else b = m } return a })()
+const CHECK = 1.42 // how much closer "Check it out" goes
+const times = (v, k) => ({ ...v, r: v.r * k })
+function camera(t) {
+  let v
+  if (t < T.wind[0]) {
+    // The spin: slowing evenly to a stop with a small overshoot, tipping from the north down to Brazil.
+    const left = 1 - span(t, T.spin)
+    const size = lerp(1.42, 1, inOut(span(t, T.snap)))
+    const beat = 0.05 * knock(t, T.snap[1] - 0.05) + 0.045 * (knock(t, V.built) + knock(t, V.website)) + 0.06 * knock(t, V.world - 0.04, 0.6)
+    v = { lon: facing(SPIN_END + 1014 * RAD * left * left) - 0.05 * knock(t, V.world - 0.04, 0.6), lat: lerp(G.lat, 24 * RAD, Math.pow(left, 0.8)), r: G.r * size * (1 + beat) }
+  } else if (t < T.dive1[0]) v = times(G, 1 - 0.09 * inOut(span(t, T.wind), 2))
+  else if (t < T.ease1[0]) v = zoom(times(G, 0.91), times(B, 1.45), inOut(span(t, T.dive1), 4))
+  else if (t < T.dive2[0]) v = times(B, lerp(1.45, 1, inOut(span(t, T.ease1), 2)) * (1 + 0.05 * knock(t, V.province)))
+  else if (t < T.ease2[0]) v = zoom(B, times(S, 1.6), inOut(span(t, T.dive2), 4))
+  else if (t < T.near[0]) v = times(S, lerp(1.6, 1, inOut(span(t, T.ease2), 2)) * (1 + 0.05 * knock(t, V.you - 0.05)))
+  else if (t < T.close[0]) v = times(zoom(S, times(C, 0.2), inOut(span(t, T.near), 3)), 1 + 0.06 * knock(t, V.honestly))
+  else if (t < T.away[0]) v = times(C, Math.exp(lerp(Math.log(0.2), Math.log(0.95), inOut(span(t, T.close), 4))) * lerp(1, CHECK, inOut(span(t, T.nudge), 2)) * (1 + 0.05 * knock(t, V.cool) + 0.05 * knock(t, V.check + 0.04)))
+  else {
+    // Out to the globe, already turning; then round to the side the logo shows, into the logo's place.
+    const g = at([division.lon, division.lat], G.r), out = zoom(g, times(C, 0.95 * CHECK), 1 - inOut(span(t, T.away), 4))
+    const w = inOut(span(t, T.whirl), 2.2), s = inOut(span(t, [V.bio + 0.35, V.google]), 3)
+    v = { lon: out.lon + lerp(0, (360 + 15) * RAD * -1 - out.lon, w) , lat: lerp(out.lat, 18 * RAD, w), r: lerp(out.r * (1 + 0.05 * knock(t, V.bio)), LOGO.r, s), shift: s }
+  }
+  const s = v.shift ?? 0
+  return { ...v, x: lerp(W / 2, LOGO.gx, s), y: lerp(MID, LOGO.gy, s) }
+}
+
+// ───────── the globe ─────────
+const DARK = q.get("bg") !== "light"
+const LOOK = DARK ? { in: hex("#2B5256"), out: hex("#122426"), halo: hex("#FFF0CF"), glow: 0.95 } : { in: hex(PAPER), out: hex("#EFE3C8"), halo: hex("#5C8CA8"), glow: 0.7 }
+function scene(t, jx, jy) {
+  const v = camera(t)
+  const so = Math.sin(v.lon), co = Math.cos(v.lon), sa = Math.sin(v.lat), ca = Math.cos(v.lat)
+  const R = [co, 0, -so, -sa * so, ca, -sa * co, ca * so, sa, ca * co]
+  const turn = (x, y, z) => [R[0] * x + R[1] * y + R[2] * z, R[3] * x + R[4] * y + R[5] * z, R[6] * x + R[7] * y + R[8] * z]
+  const shift = [v.x - W / 2 + jx, H / 2 - v.y + jy]
+  const view = Math.min(Math.PI / 2, Math.asin(Math.min(1, Math.hypot(W / 2, H * 0.53) / v.r)))
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, many); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND)
+  gl.useProgram(sky.p)
+  gl.uniform2f(sky.u.u_mid, W / 2 + shift[0], H / 2 + shift[1]); gl.uniform1f(sky.u.u_r, v.r); gl.uniform1f(sky.u.u_unit, U)
+  gl.uniform1f(sky.u.u_iris, Math.pow(span(t, [V.google - 0.34, V.google - 0.02]), 1.6) * H * 0.85)
+  gl.uniform1f(sky.u.u_glow, LOOK.glow); gl.uniform3fv(sky.u.u_in, LOOK.in); gl.uniform3fv(sky.u.u_out, LOOK.out); gl.uniform3fv(sky.u.u_halo, LOOK.halo)
+  gl.uniform3fv(sky.u.u_sea, SEA); gl.uniform3fv(sky.u.u_paper, hex(PAPER))
+  gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3)
+
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+  for (const P of [fill, line]) {
+    gl.useProgram(P.p)
+    gl.uniformMatrix3fv(P.u.u_rot, true, R); gl.uniform2f(P.u.u_half, W / 2, H / 2); gl.uniform2fv(P.u.u_shift, shift); gl.uniform1f(P.u.u_r, v.r)
+  }
+  gl.useProgram(fill.p); gl.uniform3fv(fill.u.u_sea, SEA)
+
+  /** One area at scale s about its own middle. */
+  const area = (L, a, s, white, dim, alpha, w) => {
+    const c = turn(...a.c)
+    if (Math.acos(clamp(c[2], -1, 1)) - a.reach * Math.max(1, s) > view) return
+    gl.useProgram(fill.p); gl.bindVertexArray(L.fill); gl.bindTexture(gl.TEXTURE_2D, a.tex)
+    gl.uniform1f(fill.u.u_s, s); gl.uniform1f(fill.u.u_white, white); gl.uniform1f(fill.u.u_dim, dim); gl.uniform1f(fill.u.u_alpha, alpha)
+    for (const [, from, n, ox, oy, oz] of a.draws) {
+      const o = turn(ox, oy, oz)
+      gl.uniform3f(fill.u.u_o, (c[0] + s * (o[0] - c[0])) * v.r, (c[1] + s * (o[1] - c[1])) * v.r, c[2] + s * (o[2] - c[2]))
+      gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, from * 4)
+    }
+    if (w <= 0) return
+    gl.useProgram(line.p); gl.bindVertexArray(L.edge)
+    gl.uniform1f(line.u.u_s, s); gl.uniform3f(line.u.u_o, c[0] * v.r, c[1] * v.r, c[2]); gl.uniform1f(line.u.u_w, w * U / 2)
+    const k = 0.62 * alpha * (1 - dim); gl.uniform4f(line.u.u_color, INK[0] * k, INK[1] * k, INK[2] * k, k)
+    gl.drawElements(gl.TRIANGLES, a.line[1], gl.UNSIGNED_INT, a.line[0] * 4)
+  }
+  // What a zoom leaves behind steps back, so the level in hand reads.
+  const out = span(t, [T.away[0] + 0.1, T.away[1] - 0.2])
+  const dimW = 0.5 * span(t, T.dive1) * (1 - out), dimS = 0.5 * span(t, T.dive2) * (1 - out), dimT = 0.45 * inOut(span(t, T.close)) * (1 - out)
+  for (const a of data.world.order) if (a !== country) area(data.world, a, 1, 0, dimW, 1, 1.5)
+  // (Once its states are in, Brazil's own flag would only show as slivers along the coast.)
+  if (t < T.states[1] + 0.5 || v.r < 1100 * U) area(data.world, country, 1 + 0.5 * knock(t, V.world - 0.04, 0.6), 0.35 * knock(t, V.world - 0.04, 0.3), 0, 1, 1.8)
+  if (t > T.states[0]) {
+    const alpha = t > T.away[0] ? span(v.r, [620 * U, 1100 * U]) : 1
+    if (alpha > 0) for (const a of data.first.order) {
+      const u = (t - a.at) / a.len; if (u <= 0) continue
+      area(data.first, a, pop(u, 1.2), 0.7 * Math.pow(1 - clamp(u * 2.2), 2), a === division ? 0 : dimS, alpha, 1.8)
+    }
+  }
+  if (t > T.towns[0]) {
+    const alpha = t > T.away[0] ? span(v.r, [2500 * U, 5000 * U]) : 1
+    if (alpha > 0) {
+      for (const a of data.towns.order) {
+        const u = (t - a.at) / a.len; if (u <= 0 || a === town && u >= 1) continue
+        area(data.towns, a, pop(u, 1.9), 0.8 * Math.pow(1 - clamp(u * 2.2), 2), dimT, alpha, 1.3)
+      }
+      // The one it's all heading for, last, so it can bounce over its neighbours.
+      if (t - town.at > town.len) area(data.towns, town, 1 + 0.22 * knock(t, V.cool - 0.05, 0.6) + 0.14 * knock(t, V.check, 0.5), 0, 0, alpha, lerp(1.3, 5, inOut(span(t, T.close))))
+    }
+  }
+}
+/** How far the picture moves while the shutter is open (half a frame), in px: how many passes the blur needs. */
+const SHUTTER = 0.5 / 60
+function passes(t) {
+  const a = camera(t), b = camera(t + SHUTTER), r = Math.min(a.r, b.r)
+  const slide = Math.hypot((b.lon - a.lon) * Math.cos(a.lat), b.lat - a.lat) * r, grow = Math.abs(Math.log(b.r / a.r)) * Math.min(r, H * 0.5)
+  return Math.round(clamp(Math.ceil((slide + grow) / (5 * U)), 1, +(q.get("blur") ?? 16)))
+}
+function drawGlobe(t) {
+  const n = passes(t)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
+  for (let i = 0; i < n; i++) {
+    scene(t + (i / n) * SHUTTER, n > 1 ? ((i * 0.7549) % 1) - 0.5 : 0, n > 1 ? ((i * 0.5698) % 1) - 0.5 : 0)
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, many); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, one.f)
+    gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f); gl.blendFunc(gl.ONE, gl.ONE)
+    gl.useProgram(add.p); gl.bindVertexArray(null); gl.bindTexture(gl.TEXTURE_2D, one.x); gl.uniform1f(add.u.u_k, 1 / n); gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND)
+  gl.bindTexture(gl.TEXTURE_2D, sum.x); gl.uniform1f(add.u.u_k, 1); gl.drawArrays(gl.TRIANGLES, 0, 3)
+  ctx.drawImage(glCanvas, 0, 0)
+}
+
+// ───────── words ─────────
+const serif = (px, weight = 800) => `${weight} ${px * U}px "Playfair Display", Georgia, serif`
+/** Draws about (x, y) at scale s. */
+function scaled(x, y, s, draw) { if (s <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); draw(); ctx.restore() }
+/** Words on a pill, popping in at a and out at b. */
+function pill(t, a, b, text, y, px, fillWith = PAPER, ink = TEXT) {
+  if (t < a || t >= b) return
+  ctx.font = serif(px); ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"
+  const w = ctx.measureText(text).width + px * 1.05 * U, h = px * 1.62 * U
+  scaled(W / 2, y * U, pop((t - a) / 0.42, 1.1) * (1 - Math.pow(span(t, [b - 0.1, b]), 2)), () => {
+    ctx.shadowColor = "rgba(18,36,38,0.35)"; ctx.shadowBlur = 30 * U; ctx.shadowOffsetY = 8 * U
+    ctx.fillStyle = fillWith; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, h / 2); ctx.fill()
+    ctx.shadowColor = "transparent"
+    ctx.fillStyle = ink; ctx.fillText(text, 0, px * 0.27 * U)
+  })
+}
+function drawEnd(t) {
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H)
+  scaled(LOGO.gx, LOGO.gy, 1 + 0.16 * knock(t, V.google - 0.02, 0.6), () => { ctx.imageSmoothingQuality = "high"; ctx.drawImage(logo, LOGO.x - LOGO.gx, LOGO.y - LOGO.gy, LOGO.size, LOGO.size) })
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = TEXT
+  for (const [word, when, y] of [["Google", V.google, 1010], ["Globalio", V.globalio, 1205]]) {
+    ctx.font = serif(212)
+    scaled(W / 2, (y - 65) * U, pop((t - when + 0.04) / 0.46, 1.1), () => ctx.fillText(word, 0, 65 * U))
+  }
+  pill(t, V.globalio + 0.42, 99, "globalio.app", 1378, 76, TEXT, ON)
+}
+
+// ───────── a frame ─────────
+window.DURATION = T.end
+window.draw = t => {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1
+  if (t >= V.google) return drawEnd(t)
+  drawGlobe(t)
+  for (const [a, b, text] of CAPTIONS) pill(t, a, b, text, 360, 96)
+  pill(t, V.cool - 0.02, T.away[0] + 0.1, town.n, 1440, 96)
+}
+window.ready = true
+if (q.has("t")) window.draw(+q.get("t"))
+else if (!q.has("still")) { const t0 = performance.now(); const tick = () => { window.draw(((performance.now() - t0) / 1000) % window.DURATION); requestAnimationFrame(tick) }; tick() }
+</script>
+</body>
+</html>
