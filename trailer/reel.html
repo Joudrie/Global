@@ -72,14 +72,16 @@ const levels = [data.world, data.first, data.towns]
 const country = data.world.areas.find(a => a.id === data.cc), division = data.first.areas.find(a => a.id === data.div), town = data.towns.areas.find(a => a.id === TOWN)
 
 const load = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src })
-/** A flag as a picture at most `px` wide (an SVG is drawn at that size, so it's sharp). */
-async function flag(src, px) {
+/** A flag as a picture at most `px` wide (an SVG is drawn at that size, so it's sharp), less `trim` of it at each
+ *  edge: a file's thin outline would otherwise stretch into a bar where the land goes past the flag. */
+async function flag(src, px, trim = 0) {
   const im = await load(src)
   if (!im) { console.warn("no flag", src); return null }
   const a = im.naturalWidth / im.naturalHeight || 1.5, w = src.endsWith(".svg") ? px : Math.min(px, im.naturalWidth)
   const c = new OffscreenCanvas(w, Math.max(1, Math.round(w / a))), x = c.getContext("2d")
   x.imageSmoothingQuality = "high"
-  x.drawImage(im, 0, 0, c.width, c.height)
+  const tx = c.width * trim, ty = c.height * trim
+  x.drawImage(im, -tx, -ty, c.width + 2 * tx, c.height + 2 * ty)
   return c
 }
 const townSvg = (await fetch("./.cache/town.svg")).ok // its flag full size (prep-reel.mjs)
@@ -184,7 +186,7 @@ const sizeOf = a => a === town ? 2048 : a === division || a === country ? 1400 :
   : data.towns.areas.includes(a) ? (beside(a, town, 0.012) ? 500 : 240) : beside(a, country, 0.7) ? 640 : Math.max(a.w, a.h) > 60 ? 360 : 128
 const srcOf = a => a === town && townSvg ? "./.cache/town.svg" : a.f.startsWith("flagmap/f/") && data.towns.areas.includes(a) ? "./.cache/f/" + a.f.split("/").pop() : "../public/" + a.f
 await Promise.all(levels.flatMap(L => L.areas).map(async a => {
-  const pic = a.f ? await flag(srcOf(a), sizeOf(a)) : null
+  const pic = a.f ? await flag(srcOf(a), sizeOf(a), a === town ? 0.012 : 0) : null
   a.tex = pic ? texture(pic) : bare
   a.reach = Math.hypot(a.w, a.h) / 2000 * 1.25 // about how far it goes from its middle (radians)
 }))
